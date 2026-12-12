@@ -42,19 +42,19 @@ Prin combinarea celor două metode se obține un sistem hibrid de recomandare.
 
 ## 3. Tehnologii utilizate
 
-| Componentă | Tehnologie |
-|---|---|
-| Limbaj de programare | Python 3.12 |
-| Framework backend | FastAPI |
-| Bază de date | PostgreSQL 17 |
-| ORM | SQLAlchemy |
-| Validarea datelor | Pydantic |
-| Procesarea datelor | pandas, NumPy |
-| Machine Learning | scikit-learn |
-| Testare | pytest, HTTPX |
-| Containerizare | Docker, Docker Compose |
-| Analiză și experimentare | Jupyter Notebook |
-| Documentație API | Swagger UI, OpenAPI |
+|       Componentă         | Tehnologie             |
+|--------------------------|------------------------|
+| Limbaj de programare     | Python 3.12            |
+| Framework backend        | FastAPI                |
+| Bază de date             | PostgreSQL 17          |
+| ORM                      | SQLAlchemy             |
+| Validarea datelor        | Pydantic               |
+| Procesarea datelor       | pandas, NumPy          |
+| Machine Learning         | scikit-learn           |
+| Testare                  | pytest, HTTPX          |
+| Containerizare           | Docker, Docker Compose |
+| Analiză și experimentare | Jupyter Notebook       |
+| Documentație API         | Swagger UI, OpenAPI    |
 
 ## 4. Arhitectura sistemului
 
@@ -83,10 +83,10 @@ Frontend Application
 
 Baza de date PostgreSQL stochează:
 
-- Catalogul de produse.
-- Sesiunile anonime ale utilizatorilor.
-- Preferințele colectate prin chestionar.
-- Interacțiunile utilizatorilor cu produsele.
+- **Catalogul de produse.**
+- **Sesiunile anonime ale utilizatorilor.**
+- **Preferințele colectate prin chestionar.**
+-** Interacțiunile utilizatorilor cu produsele.**
 
 Motorul de recomandare utilizează catalogul de produse și matricele de caracteristici încărcate la pornirea aplicației.
 
@@ -105,19 +105,19 @@ Componentele principale evaluate sunt:
 - Capacitatea memoriei RAM.
 - Capacitatea de stocare.
 
-Sistemul ia în considerare și bugetul, portabilitatea, caracteristicile ecranului, memoria video și preferințele privind producătorii sau sistemul de operare.
+Sistemul ia în considerare și **bugetul**, **portabilitatea**, **caracteristicile ecranului**, **memoria video** și preferințele privind **producătorii** sau **sistemul de operare**.
 
 #### Combinarea mai multor activități
 
-Utilizatorul poate selecta mai multe activități simultan.
+Utilizatorul poate selecta mai multe scopuri de utilizare ale calculatorului în același timp.
 
 De exemplu:
 
-- Office and study — Basic.
-- Programming — Moderate.
-- AI and ML — Intensive.
+- `Office and study` — Basic.
+- `Programming` — Moderate.
+- `AI and ML` — Intensive.
 
-Sistemul păstrează, pentru fiecare componentă hardware, cea mai solicitantă cerință dintre activitățile selectate.
+Sistemul păstrează cea mai solicitantă cerință dintre activitățile selectate.
 
 Ponderile componentelor sunt calculate prin combinarea ponderilor specifice activităților, ținând cont de nivelurile de intensitate.
 
