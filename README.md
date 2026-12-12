@@ -4,11 +4,13 @@ Sistem hibrid de recomandare personalizată pentru laptopuri și calculatoare de
 
 ## 1. Descrierea proiectului
 
-TechMatch este un proiect academic dezvoltat în cadrul disciplinei Recommender Systems, la nivel de masterat.
+TechMatch este un proiect academic dezvoltat în cadrul materiei Recommender Systems.
 
-Scopul aplicației este de a ajuta utilizatorii să identifice calculatoare potrivite nevoilor individuale, ținând cont de buget, activitățile desfășurate, cerințele hardware, preferințele personale și feedback-ul oferit asupra produselor.
-
-Spre deosebire de o platformă tradițională de comerț electronic, TechMatch funcționează ca un asistent personalizat pentru luarea deciziilor, oferind recomandări argumentate și adaptate profilului utilizatorului.
+Scopul aplicației este de a ajuta utilizatorii să aleagă calculatoare potrivite nevoilor individuale, ținând cont de:
+- buget,
+- scopul utilizării,
+- cerințe hardware,
+- preferințele personale și feedback-ul oferit asupra produselor.
 
 Sistemul combină două metode de recomandare:
 
@@ -19,19 +21,24 @@ Prin combinarea celor două metode se obține un sistem hibrid de recomandare.
 
 ## 2. Funcționalități principale
 
-- Chestionar pentru identificarea nevoilor utilizatorului.
-- Recomandări personalizate pentru laptopuri și calculatoare desktop.
-- Selectarea mai multor activități, cu niveluri diferite de intensitate.
-- Stabilirea unui buget și a unei flexibilități bugetare.
-- Diferențierea între cerințe obligatorii și preferințe.
-- Explorarea catalogului de produse.
-- Căutare, filtrare, sortare și paginare.
-- Recomandarea produselor similare.
-- Feedback pozitiv și negativ prin Like și Dislike.
-- Adaptarea recomandărilor în funcție de feedback.
-- Explicații asociate recomandărilor.
-- Sesiuni anonime, fără obligativitatea creării unui cont.
-- API REST pentru integrarea cu o aplicație frontend independentă.
+|   id   |                     functionalitati                                                                       |
+|--------|-----------------------------------------------------------------------------------------------------------|
+| **F1** | Quiz pentru identificarea nevoilor utilizatorului.                                                        |
+| **F2** | Recomandări personalizate pentru laptopuri și calculatoare desktop.                                       |
+| **F3** | Recomandarea produselor similare.                                                                         |
+| **F4** | Explicații asociate recomandărilor.                                                                       |
+| **F5** | Explorarea catalogului de produse.                                                                        |
+| **F6** | Căutare, filtrare, sortare și paginare.                                                                   |
+| **F7** | Feedback pozitiv și negativ prin Like și Dislike.                                                         |
+| **F8** | Adaptarea recomandărilor în funcție de feedback.                                                          |
+| **F9** | Selectarea mai multor scopuri de utilizare ale calculatorului, cu niveluri diferite de intensitate.       |
+| **F10** | Stabilirea unui buget și a unei flexibilități bugetare.                                                  |
+| **F11** | Diferențierea între cerințe obligatorii și preferințe. (hard constraints, soft preferences)              |
+| **F12** | Sesiuni anonime, fără obligativitatea creării unui cont.                                                 |
+| **F13** | API REST pentru integrarea cu o aplicație frontend independentă.                                         |
+
+
+
 
 ## 3. Tehnologii utilizate
 
