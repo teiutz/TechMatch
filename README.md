@@ -51,7 +51,10 @@ Prin combinarea celor două metode se obține un sistem hibrid de recomandare.
 | Validarea datelor        | Pydantic               |
 | Procesarea datelor       | pandas, NumPy          |
 | Machine Learning         | scikit-learn           |
-| Testare                  | pytest, HTTPX          |
+| Testare backend          | pytest, HTTPX          |
+| Framework frontend       | Angular 21             |
+| Limbaj frontend          | TypeScript             |
+| Testare frontend         | Vitest                 |
 | Containerizare           | Docker, Docker Compose |
 | Analiză și experimentare | Jupyter Notebook       |
 | Documentație API         | Swagger UI, OpenAPI    |
@@ -89,6 +92,35 @@ Baza de date PostgreSQL stochează:
 -** Interacțiunile utilizatorilor cu produsele.**
 
 Motorul de recomandare utilizează catalogul de produse și matricele de caracteristici încărcate la pornirea aplicației.
+
+### 4.1 Arhitectura frontend-ului
+
+Aplicația frontend este dezvoltată în Angular 21 utilizând componente standalone, Angular Signals pentru gestionarea reactivă a stării și comunicare REST prin `HttpClient`.
+
+```text
+Pages (Home, Questionnaire, For You, Explore, Product Details, Compare, Preferences)
+        |
+        v
+Shared Components (Navbar, ProductCard, FeedbackButtons, SkeletonCard, ErrorBanner)
+        |
+        v
+Core Services (Session, Product, Preferences, Interaction, Recommendation, Compare)
+        |
+        v
+HTTP Interceptor (X-Session-ID & recuperare sesiune expirată)
+        |
+        | REST API / JSON (http://localhost:8000)
+        v
+TechMatch Backend (FastAPI)
+```
+
+Responsabilitățile straturilor din `frontend/src/app/`:
+
+- **`core/models/`** — interfețele TypeScript aliniate la schemele OpenAPI ale backend-ului.
+- **`core/services/`** — servicii injectabile pentru sesiuni anonime, catalog, preferințe, interacțiuni Like/Dislike, recomandări și lista de comparare (cu persistență în `localStorage`).
+- **`core/interceptors/`** — `sessionInterceptor` atașează automat header-ul `X-Session-ID` pe endpoint-urile protejate de sesiune și recreează sesiunea dacă backend-ul returnează `404 Session not found.`.
+- **`shared/components/`** — componente reutilizabile pentru bara de navigare, cardurile de produse cu explicații și scoruri, butoanele de feedback, stările de încărcare și erorile de rețea.
+- **`features/`** — paginile aplicației: prezentare (`home`), chestionarul în 6 pași (`questionnaire`), recomandările personalizate (`for-you`), catalogul cu căutare/filtrare/paginare (`explore`), detaliile produsului cu produse similare (`product-detail`), compararea side-by-side (`compare`) și gestionarea profilului (`preferences`).
 
 ## 5. Metodologia de recomandare
 
@@ -696,6 +728,21 @@ TechMatch/
 │   │   └── integration/
 │   ├── requirements.txt
 │   └── requirements.lock.txt
+├── frontend/
+│   ├── src/
+│   │   ├── app/
+│   │   │   ├── core/
+│   │   │   │   ├── interceptors/
+│   │   │   │   ├── models/
+│   │   │   │   └── services/
+│   │   │   ├── shared/
+│   │   │   │   └── components/
+│   │   │   ├── features/
+│   │   │   └── app.routes.ts
+│   │   ├── index.html
+│   │   └── styles.css
+│   ├── angular.json
+│   └── package.json
 ├── data/
 ├── docs/
 ├── notebooks/
@@ -719,6 +766,9 @@ TechMatch/
 | `backend/app/schemas/` | Validarea cererilor și răspunsurilor |
 | `backend/app/services/` | Logica aplicației și operațiile asupra datelor |
 | `backend/tests/` | Teste unitare, de regresie și integrare |
+| `frontend/src/app/core/` | Modele TypeScript, servicii API și interceptorul de sesiune |
+| `frontend/src/app/shared/` | Componente UI reutilizabile |
+| `frontend/src/app/features/` | Paginile aplicației Angular |
 | `data/` | Dataseturile necesare aplicației |
 | `preprocessing/` | Generarea caracteristicilor Content-Based |
 | `notebooks/` | Analiză, preprocesare și experimentare academică |
@@ -729,10 +779,10 @@ TechMatch/
 ### 10.1 Cerințe preliminare
 
 - Git.
-- Docker.
-- Docker Compose.
+- Docker și Docker Compose (pentru backend și PostgreSQL).
+- Node.js (v20+ LTS) și npm (pentru aplicația frontend Angular).
 
-Utilizarea Docker este recomandată pentru asigurarea unui mediu de execuție consistent.
+Utilizarea Docker este recomandată pentru asigurarea unui mediu de execuție consistent pentru backend.
 
 Nu este necesară instalarea locală a Python sau PostgreSQL pentru rularea backend-ului containerizat.
 
@@ -828,6 +878,28 @@ docker compose down
 ```
 
 Oprirea normală a aplicației nu elimină datele persistate în volumul PostgreSQL.
+
+### 10.7 Pornirea aplicației frontend
+
+Aplicația frontend comunică cu backend-ul la adresa implicită `http://localhost:8000` (configurată prin token-ul `API_BASE_URL` în `frontend/src/app/core/services/api-config.ts`).
+
+Asigurați-vă că serviciile backend sunt pornite (`docker compose up --build -d`) și că `CORS_ORIGINS` din `.env` include `http://localhost:4200`.
+
+Din directorul principal `TechMatch/`:
+
+```bash
+cd frontend
+npm install
+npm start
+```
+
+| Resursă | Adresă / Comandă |
+|---|---|
+| Frontend Dev Server | http://localhost:4200 |
+| Build de producție | `npm run build` |
+| Teste unitare | `npm test` |
+
+La accesarea `http://localhost:4200`, aplicația creează automat o sesiune anonimă prin `POST /api/sessions` și o salvează local în `localStorage`.
 
 ## 11. Prezentarea API-ului
 
@@ -1061,6 +1133,28 @@ Rezultat obținut:
 
 Testele automate verifică funcționalitatea componentelor și consistența rezultatelor. Calitatea recomandărilor necesită o evaluare academică separată.
 
+### 13.3 Testarea frontend-ului
+
+Testele unitare și de componente ale frontend-ului sunt implementate cu Vitest și Angular TestBed.
+
+Din directorul `TechMatch/frontend/`:
+
+```bash
+npm test -- --watch=false
+```
+
+Rezultat obținut:
+
+```text
+11 passed (test files), 22 passed (tests)
+```
+
+Pentru verificarea build-ului de producție (browser + SSR):
+
+```bash
+npm run build
+```
+
 ## 14. Gestionarea dependențelor
 
 Proiectul utilizează două fișiere pentru gestionarea dependențelor:
@@ -1100,8 +1194,9 @@ Componente implementate:
 - [x] Gestionarea feedback-ului.
 - [x] Teste unitare și de integrare.
 - [x] Configurarea Docker.
+- [x] Implementarea componentelor frontend (Angular).
 - [ ] Verificarea instalării dintr-o clonă nouă.
-- [ ] Implementarea și integrarea frontend-ului.
+- [ ] Verificarea integrării end-to-end cu backend-ul pornit.
 - [ ] Evaluarea academică a calității recomandărilor.
 
-TechMatch este în prezent un sistem de recomandare cu backend funcțional și testat, pregătit pentru etapa de integrare cu frontend-ul.
+TechMatch dispune de un backend testat și de o aplicație frontend Angular completă (cu teste unitare și de componente), pregătite pentru rularea împreună și evaluarea finală.
