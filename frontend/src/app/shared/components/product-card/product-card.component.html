@@ -1,0 +1,141 @@
+<article class="tm-card product-card">
+  <div class="card-header">
+    <div class="header-badges">
+      <span class="tm-badge tm-badge-neutral device-badge">
+        @if (product.device_type === 'Laptop') {
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16" />
+          </svg>
+        } @else {
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="18" height="12" x="3" y="4" rx="2" />
+            <line x1="2" x2="22" y1="20" y2="20" />
+          </svg>
+        }
+        <span>{{ product.device_type }}</span>
+      </span>
+
+      <span class="tm-badge tm-badge-primary">{{ brandLabel }}</span>
+
+      @if (methodLabel) {
+        <span
+          class="tm-badge"
+          [class.tm-badge-accent]="recommendedProduct?.recommendation_method === 'hybrid'"
+          [class.tm-badge-neutral]="recommendedProduct?.recommendation_method !== 'hybrid'"
+        >
+          {{ methodLabel }}
+        </span>
+      }
+    </div>
+
+    @if (scoreMode !== 'none') {
+      <div class="score-pill" [title]="scoreLabelText">
+        <span class="score-label">{{ scoreLabelText }}</span>
+        <span class="score-value">{{ formattedScore }}</span>
+      </div>
+    }
+  </div>
+
+  <div class="card-title-block">
+    <h3 class="product-title">
+      <a [routerLink]="['/products', product.product_id]">{{ product.product_name }}</a>
+    </h3>
+    <div class="price-row">
+      <span class="product-price">{{ priceLabel }}</span>
+      @if (product.os_type && product.os_type.toLowerCase() !== 'unknown') {
+        <span class="os-chip">{{ product.os_type }}</span>
+      }
+    </div>
+  </div>
+
+  <dl class="specs-list">
+    <div class="spec-row">
+      <dt>Processor</dt>
+      <dd>{{ cpuLabel }}</dd>
+    </div>
+    <div class="spec-row">
+      <dt>Graphics</dt>
+      <dd>{{ gpuLabel }}</dd>
+    </div>
+    <div class="spec-row">
+      <dt>Memory &amp; Storage</dt>
+      <dd>{{ product.ram_gb }} GB RAM &middot; {{ storageLabel }}</dd>
+    </div>
+    @if (product.device_type === 'Laptop' && (product.display_size_inch || product.weight_kg)) {
+      <div class="spec-row">
+        <dt>Display &amp; Weight</dt>
+        <dd>
+          @if (product.display_size_inch) {
+            <span>{{ product.display_size_inch }}"</span>
+          }
+          @if (product.display_size_inch && product.weight_kg) {
+            <span> &middot; </span>
+          }
+          @if (product.weight_kg) {
+            <span>{{ product.weight_kg }} kg</span>
+          }
+        </dd>
+      </div>
+    }
+  </dl>
+
+  @if (showExplanations && explanations.length > 0) {
+    <div class="explanations-box">
+      <button
+        type="button"
+        class="explanations-toggle"
+        (click)="toggleExplanations()"
+        [attr.aria-expanded]="explanationsExpanded()"
+      >
+        <span>Why we recommend this computer ({{ explanations.length }})</span>
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          [class.rotated]="explanationsExpanded()"
+          aria-hidden="true"
+        >
+          <polyline points="6 9 12 15 18 9" />
+        </svg>
+      </button>
+
+      @if (explanationsExpanded()) {
+        <ul class="explanations-list">
+          @for (reason of explanations; track $index) {
+            <li>{{ reason }}</li>
+          }
+        </ul>
+      }
+    </div>
+  }
+
+  <div class="card-footer">
+    <app-feedback-buttons
+      [productId]="product.product_id"
+      [compact]="true"
+      (feedbackChanged)="feedbackChanged.emit($event)"
+    />
+
+    <div class="footer-right">
+      <button
+        type="button"
+        class="tm-btn tm-btn-sm tm-btn-secondary tm-btn-compare"
+        [class.active]="isCompared()"
+        [attr.aria-pressed]="isCompared()"
+        (click)="onToggleCompare()"
+      >
+        {{ isCompared() ? 'In Compare' : 'Compare' }}
+      </button>
+
+      <a
+        [routerLink]="['/products', product.product_id]"
+        class="tm-btn tm-btn-sm tm-btn-primary"
+      >
+        View Details
+      </a>
+    </div>
+  </div>
+</article>

@@ -1,0 +1,160 @@
+<section class="tm-container tm-page">
+  <div class="breadcrumb-row">
+    <a routerLink="/explore" class="tm-btn tm-btn-sm tm-btn-ghost">&larr; Back to Explore</a>
+    <a routerLink="/for-you" class="tm-btn tm-btn-sm tm-btn-ghost">Go to For You</a>
+  </div>
+
+  @if (loading()) {
+    <div class="tm-card tm-card-body detail-skeleton">
+      <div class="tm-skeleton" style="height: 1.5rem; width: 14rem; margin-bottom: 0.75rem;"></div>
+      <div class="tm-skeleton" style="height: 2.2rem; width: 70%; margin-bottom: 1rem;"></div>
+      <div class="tm-skeleton" style="height: 10rem; width: 100%;"></div>
+    </div>
+  } @else if (error()) {
+    <app-error-banner [message]="error()!" (retry)="reload()" />
+  } @else if (product(); as p) {
+    <article class="tm-card tm-card-body detail-hero">
+      <div class="detail-top">
+        <div class="detail-badges">
+          <span class="tm-badge tm-badge-neutral">{{ p.device_type }}</span>
+          <span class="tm-badge tm-badge-primary">{{ formatBrand(p.brand) }}</span>
+          @if (p.device_category) {
+            <span class="tm-badge tm-badge-accent">{{ p.device_category }}</span>
+          }
+        </div>
+        <div class="detail-price-box">
+          <span class="detail-price">{{ formatPrice(p.price_ron) }}</span>
+          <span class="price-note">Dataset snapshot price</span>
+        </div>
+      </div>
+
+      <h1 class="detail-title">{{ p.product_name }}</h1>
+
+      <div class="detail-actions">
+        <app-feedback-buttons [productId]="p.product_id" />
+
+        <button
+          type="button"
+          class="tm-btn tm-btn-sm tm-btn-secondary tm-btn-compare"
+          [class.active]="isCompared()"
+          (click)="onToggleCompare()"
+        >
+          {{ isCompared() ? 'Remove from Compare' : 'Add to Compare' }}
+        </button>
+
+        @if (p.product_url) {
+          <a
+            [href]="p.product_url"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="tm-btn tm-btn-sm tm-btn-secondary"
+          >
+            View Retailer Listing
+          </a>
+        }
+      </div>
+
+      @if (compareNotice()) {
+        <div class="tm-alert tm-alert-warning" role="status">
+          <span>{{ compareNotice() }}</span>
+          <a routerLink="/compare" class="tm-btn tm-btn-sm tm-btn-secondary">Open Compare</a>
+        </div>
+      }
+
+      <div class="spec-sections">
+        <div class="spec-panel">
+          <h2>Processor</h2>
+          <dl class="spec-dl">
+            <div><dt>Brand</dt><dd>{{ displayOrNa(p.cpu_brand) }}</dd></div>
+            <div><dt>Family &amp; Series</dt><dd>{{ displayOrNa(p.cpu_family) }} {{ p.cpu_series !== 'Unknown' ? p.cpu_series : '' }}</dd></div>
+            <div><dt>Model</dt><dd>{{ displayOrNa(p.cpu_model) }}</dd></div>
+            <div><dt>Cores</dt><dd>{{ displayOrNa(p.cpu_core_count_resolved) }}</dd></div>
+            <div><dt>Benchmark Score</dt><dd>{{ Math.round(p.cpu_benchmark_score) }}</dd></div>
+          </dl>
+        </div>
+
+        <div class="spec-panel">
+          <h2>Graphics</h2>
+          <dl class="spec-dl">
+            <div><dt>Brand</dt><dd>{{ displayOrNa(p.gpu_brand) }}</dd></div>
+            <div><dt>Model</dt><dd>{{ displayOrNa(p.gpu_model) }}</dd></div>
+            <div><dt>Type</dt><dd>{{ p.gpu_type === 'dedicated' ? 'Dedicated' : 'Integrated' }}</dd></div>
+            <div><dt>VRAM</dt><dd>{{ p.gpu_vram_gb !== null ? p.gpu_vram_gb + ' GB' : 'Not available' }}</dd></div>
+            <div><dt>Benchmark Score</dt><dd>{{ Math.round(p.gpu_benchmark_score) }}</dd></div>
+          </dl>
+        </div>
+
+        <div class="spec-panel">
+          <h2>Memory &amp; Storage</h2>
+          <dl class="spec-dl">
+            <div><dt>RAM</dt><dd>{{ p.ram_gb }} GB</dd></div>
+            <div><dt>RAM Type</dt><dd>{{ displayOrNa(p.ram_type) }}</dd></div>
+            <div><dt>Storage</dt><dd>{{ formatStorageLabel(p.storage_gb) }}</dd></div>
+            <div><dt>Operating System</dt><dd>{{ displayOrNa(p.operating_system) }} ({{ displayOrNa(p.os_type) }})</dd></div>
+          </dl>
+        </div>
+
+        <div class="spec-panel">
+          <h2>Display, Portability &amp; Retail</h2>
+          <dl class="spec-dl">
+            @if (p.device_type === 'Laptop' || p.display_size_inch !== null) {
+              <div>
+                <dt>Screen Size</dt>
+                <dd>{{ p.display_size_inch !== null ? p.display_size_inch + ' inch' : 'Not available' }}</dd>
+              </div>
+              <div>
+                <dt>Resolution</dt>
+                <dd>
+                  @if (p.display_width_px && p.display_height_px) {
+                    {{ p.display_width_px }} &times; {{ p.display_height_px }} px
+                  } @else {
+                    Not available
+                  }
+                </dd>
+              </div>
+              <div>
+                <dt>Weight</dt>
+                <dd>{{ p.weight_kg !== null ? p.weight_kg + ' kg' : 'Not available' }}</dd>
+              </div>
+            }
+            <div><dt>Retailer</dt><dd>{{ displayOrNa(p.retailer) }}</dd></div>
+            <div><dt>Warranty</dt><dd>{{ p.warranty_years !== null ? p.warranty_years + ' years' : 'Not available' }}</dd></div>
+          </dl>
+        </div>
+      </div>
+    </article>
+
+    <section class="similar-section">
+      <div class="similar-header">
+        <h2>Similar {{ p.device_type }}s</h2>
+        <p>Content-Based recommendations based on hardware and feature similarity.</p>
+      </div>
+
+      @if (similarLoading()) {
+        <div class="tm-product-grid">
+          @for (s of skeletons; track s) {
+            <app-skeleton-card />
+          }
+        </div>
+      } @else if (similarError()) {
+        <app-error-banner [message]="similarError()!" [showRetry]="false" />
+      } @else if (similarProducts().length === 0) {
+        <div class="tm-empty-state">
+          <h3>No similar products found</h3>
+          <p>Explore the full catalog to browse other computers.</p>
+        </div>
+      } @else {
+        <div class="tm-product-grid">
+          @for (item of similarProducts(); track item.product_id) {
+            <app-product-card
+              [product]="item"
+              scoreMode="similarity"
+              [showExplanations]="true"
+              (compareLimitReached)="onCompareLimitReached()"
+            />
+          }
+        </div>
+      }
+    </section>
+  }
+</section>

@@ -1,0 +1,112 @@
+<section class="tm-container tm-page">
+  <div class="hero-card tm-card">
+    <div class="hero-content">
+      <span class="tm-badge tm-badge-accent">Hybrid Recommendation System</span>
+      <h1 class="hero-title">Find the laptop or desktop built for how you actually work.</h1>
+      <p class="hero-subtitle">
+        TechMatch combines <strong>Knowledge-Based Filtering</strong> from your goals and budget
+        with <strong>Content-Based Filtering</strong> that adapts as you like or dislike computers—with transparent explanations for every match.
+      </p>
+
+      <div class="hero-actions">
+        @if (hasPreferences()) {
+          <a routerLink="/for-you" class="tm-btn tm-btn-primary tm-btn-lg">
+            View My Recommendations
+          </a>
+          <a routerLink="/questionnaire" class="tm-btn tm-btn-secondary tm-btn-lg">
+            Retake Questionnaire
+          </a>
+        } @else {
+          <a routerLink="/questionnaire" class="tm-btn tm-btn-primary tm-btn-lg">
+            Start Questionnaire
+          </a>
+        }
+        <a routerLink="/explore" class="tm-btn tm-btn-secondary tm-btn-lg">
+          Explore 1,500+ Computers
+        </a>
+      </div>
+
+      @if (sessionId()) {
+        <p class="session-hint">
+          Anonymous session active
+          @if (hasPreferences()) {
+            &middot; Preferences saved
+          }
+          @if (likedCount() > 0) {
+            &middot; {{ likedCount() }} liked {{ likedCount() === 1 ? 'computer' : 'computers' }} refining your hybrid score
+          }
+        </p>
+      }
+
+      @if (sessionError()) {
+        <div class="tm-alert tm-alert-warning hero-alert">
+          <span>{{ sessionError() }}</span>
+        </div>
+      }
+    </div>
+
+    <div class="hero-visual" aria-hidden="true">
+      <div class="visual-stack">
+        <div class="visual-card">
+          <div class="visual-card-top">
+            <span class="tm-badge tm-badge-accent">Hybrid Match</span>
+            <span class="visual-score">92%</span>
+          </div>
+          <div class="visual-bar-group">
+            <div class="visual-bar-label">
+              <span>Knowledge-Based (40%)</span>
+              <span>90%</span>
+            </div>
+            <div class="visual-track"><div class="visual-fill kb" style="width: 90%"></div></div>
+          </div>
+          <div class="visual-bar-group">
+            <div class="visual-bar-label">
+              <span>Content-Based (60%)</span>
+              <span>93%</span>
+            </div>
+            <div class="visual-track"><div class="visual-fill cb" style="width: 93%"></div></div>
+          </div>
+          <ul class="visual-reasons">
+            <li>Within your specified budget</li>
+            <li>Meets your preferred 32 GB RAM</li>
+            <li>Strong GPU performance for AI &amp; ML</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pillars-grid">
+    <article class="tm-card tm-card-body pillar-card">
+      <div class="pillar-icon">1</div>
+      <h2>Multi-Activity Needs</h2>
+      <p>
+        Select multiple workloads—from Office &amp; Study to Gaming, Video Editing, or AI &amp; ML—and set the intensity for each.
+      </p>
+    </article>
+
+    <article class="tm-card tm-card-body pillar-card">
+      <div class="pillar-icon">2</div>
+      <h2>Preferences vs. Requirements</h2>
+      <p>
+        Clearly distinguish strict must-have hardware limits from soft preferences that guide scoring without hiding great options.
+      </p>
+    </article>
+
+    <article class="tm-card tm-card-body pillar-card">
+      <div class="pillar-icon">3</div>
+      <h2>Adaptive Feedback Loop</h2>
+      <p>
+        Like or dislike products anywhere in the app. Your recommendations immediately shift toward hardware profiles you prefer.
+      </p>
+    </article>
+
+    <article class="tm-card tm-card-body pillar-card">
+      <div class="pillar-icon">4</div>
+      <h2>Side-by-Side Compare</h2>
+      <p>
+        Compare up to 4 laptops or desktops across CPU/GPU benchmarks, RAM, storage, display specs, and price in RON.
+      </p>
+    </article>
+  </div>
+</section>

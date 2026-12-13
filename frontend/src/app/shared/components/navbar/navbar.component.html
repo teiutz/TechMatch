@@ -1,0 +1,94 @@
+<header class="navbar-shell">
+  <div class="tm-container navbar-inner">
+    <a routerLink="/" class="brand" (click)="closeMobileMenu()">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="3" width="20" height="14" rx="2" />
+          <line x1="8" y1="21" x2="16" y2="21" />
+          <line x1="12" y1="17" x2="12" y2="21" />
+        </svg>
+      </span>
+      <span class="brand-name">TechMatch</span>
+    </a>
+
+    <button
+      type="button"
+      class="menu-toggle tm-btn tm-btn-ghost tm-btn-sm"
+      (click)="toggleMobileMenu()"
+      [attr.aria-expanded]="mobileMenuOpen()"
+      aria-label="Toggle navigation menu"
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        @if (mobileMenuOpen()) {
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        } @else {
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <line x1="3" y1="12" x2="21" y2="12" />
+          <line x1="3" y1="18" x2="21" y2="18" />
+        }
+      </svg>
+    </button>
+
+    <nav class="nav-links" [class.open]="mobileMenuOpen()" aria-label="Main navigation">
+      <a
+        routerLink="/"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="nav-link"
+        (click)="closeMobileMenu()"
+      >
+        Home
+      </a>
+      <a
+        routerLink="/questionnaire"
+        routerLinkActive="active"
+        class="nav-link"
+        (click)="closeMobileMenu()"
+      >
+        Questionnaire
+      </a>
+      <a
+        routerLink="/for-you"
+        routerLinkActive="active"
+        class="nav-link"
+        (click)="closeMobileMenu()"
+      >
+        <span>For You</span>
+        @if (hasPreferences()) {
+          <span class="dot-ready" title="Personalized profile active"></span>
+        }
+      </a>
+      <a
+        routerLink="/explore"
+        routerLinkActive="active"
+        class="nav-link"
+        (click)="closeMobileMenu()"
+      >
+        Explore
+      </a>
+      <a
+        routerLink="/compare"
+        routerLinkActive="active"
+        class="nav-link"
+        (click)="closeMobileMenu()"
+      >
+        <span>Compare</span>
+        @if (compareCount() > 0) {
+          <span class="nav-count">{{ compareCount() }}</span>
+        }
+      </a>
+      <a
+        routerLink="/preferences"
+        routerLinkActive="active"
+        class="nav-link"
+        (click)="closeMobileMenu()"
+      >
+        <span>Preferences</span>
+        @if (likedCount() > 0) {
+          <span class="nav-count nav-count-like" title="Liked computers">{{ likedCount() }}</span>
+        }
+      </a>
+    </nav>
+  </div>
+</header>

@@ -1,0 +1,323 @@
+<section class="tm-container tm-page">
+  <div class="tm-page-header">
+    <div>
+      <h1 class="tm-page-title">Explore Catalog</h1>
+      <p class="tm-page-subtitle">
+        Search, filter, and compare laptops and desktops across the full TechMatch dataset.
+      </p>
+    </div>
+
+    <div class="explore-top-actions">
+      <button
+        type="button"
+        class="tm-btn tm-btn-secondary mobile-filter-btn"
+        (click)="toggleMobileFilters()"
+      >
+        Filters
+        @if (activeFilterCount() > 0) {
+          <span class="tm-badge tm-badge-primary">{{ activeFilterCount() }}</span>
+        }
+      </button>
+
+      <label class="sort-label">
+        <span>Sort by</span>
+        <select
+          class="tm-select sort-select"
+          [ngModel]="filters().sortBy"
+          (ngModelChange)="setSortBy($event)"
+        >
+          <option value="price_asc">Price: Low to High</option>
+          <option value="price_desc">Price: High to Low</option>
+          <option value="cpu_desc">CPU Performance</option>
+          <option value="gpu_desc">GPU Performance</option>
+          <option value="ram_desc">RAM Capacity</option>
+        </select>
+      </label>
+    </div>
+  </div>
+
+  <div class="explore-layout">
+    <!-- Filters Sidebar -->
+    <aside class="tm-card tm-card-body filters-sidebar" [class.open]="mobileFiltersOpen()">
+      <div class="sidebar-header">
+        <h2>Filters</h2>
+        @if (activeFilterCount() > 0) {
+          <button type="button" class="tm-btn tm-btn-sm tm-btn-ghost" (click)="resetFilters()">
+            Reset all
+          </button>
+        }
+      </div>
+
+      <div class="filter-group">
+        <label for="catalogSearch" class="filter-title">Search product name</label>
+        <input
+          id="catalogSearch"
+          type="search"
+          class="tm-input"
+          placeholder="e.g. ThinkPad, RTX 4060..."
+          [ngModel]="filters().search"
+          (ngModelChange)="onSearchInput($event)"
+        />
+      </div>
+
+      @if (filterOptions(); as opts) {
+        <div class="filter-group">
+          <span class="filter-title">Device type</span>
+          <div class="pill-options">
+            <button
+              type="button"
+              class="filter-pill"
+              [class.selected]="filters().deviceType === ''"
+              (click)="setDeviceType('')"
+            >
+              All
+            </button>
+            @for (dt of opts.device_types; track dt) {
+              <button
+                type="button"
+                class="filter-pill"
+                [class.selected]="filters().deviceType === dt"
+                (click)="setDeviceType($any(dt))"
+              >
+                {{ dt }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-title">Price range (RON)</span>
+          <p class="range-hint">
+            Catalog range: {{ formatPrice(opts.min_price) }} – {{ formatPrice(opts.max_price) }}
+          </p>
+          <div class="price-inputs">
+            <input
+              type="number"
+              min="0"
+              class="tm-input"
+              placeholder="Min"
+              [ngModel]="filters().minPrice"
+              (ngModelChange)="setMinPrice($event)"
+              (keyup.enter)="applyPriceRange()"
+            />
+            <input
+              type="number"
+              min="1"
+              class="tm-input"
+              placeholder="Max"
+              [ngModel]="filters().maxPrice"
+              (ngModelChange)="setMaxPrice($event)"
+              (keyup.enter)="applyPriceRange()"
+            />
+          </div>
+          @if (priceError()) {
+            <p class="field-error">{{ priceError() }}</p>
+          }
+          <button
+            type="button"
+            class="tm-btn tm-btn-sm tm-btn-secondary apply-price-btn"
+            (click)="applyPriceRange()"
+          >
+            Apply Price
+          </button>
+        </div>
+
+        <div class="filter-group">
+          <label for="minRamSelect" class="filter-title">Minimum RAM</label>
+          <select
+            id="minRamSelect"
+            class="tm-select"
+            [ngModel]="filters().minRam"
+            (ngModelChange)="setMinRam($event)"
+          >
+            <option [ngValue]="null">Any RAM</option>
+            @for (ram of opts.ram_options; track ram) {
+              <option [ngValue]="ram">{{ ram }} GB+</option>
+            }
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="minStorageSelect" class="filter-title">Minimum Storage</label>
+          <select
+            id="minStorageSelect"
+            class="tm-select"
+            [ngModel]="filters().minStorage"
+            (ngModelChange)="setMinStorage($event)"
+          >
+            <option [ngValue]="null">Any Storage</option>
+            @for (storage of opts.storage_options; track storage) {
+              <option [ngValue]="storage">{{ formatStorageLabel(storage) }}+</option>
+            }
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-title">Graphics type</span>
+          <div class="pill-options">
+            <button
+              type="button"
+              class="filter-pill"
+              [class.selected]="filters().gpuType === ''"
+              (click)="setGpuType('')"
+            >
+              Any
+            </button>
+            @for (gt of opts.gpu_types; track gt) {
+              <button
+                type="button"
+                class="filter-pill"
+                [class.selected]="filters().gpuType === gt"
+                (click)="setGpuType($any(gt))"
+              >
+                {{ gt === 'dedicated' ? 'Dedicated' : 'Integrated' }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-title">Brands</span>
+          <div class="checkbox-list scrollable">
+            @for (brand of opts.brands; track brand) {
+              <label class="checkbox-item">
+                <input
+                  type="checkbox"
+                  [checked]="filters().brands.includes(brand)"
+                  (change)="toggleListFilter('brands', brand)"
+                />
+                <span>{{ formatBrand(brand) }}</span>
+              </label>
+            }
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-title">Processor brand</span>
+          <div class="checkbox-list">
+            @for (cpu of opts.cpu_brands; track cpu) {
+              <label class="checkbox-item">
+                <input
+                  type="checkbox"
+                  [checked]="filters().cpuBrands.includes(cpu)"
+                  (change)="toggleListFilter('cpuBrands', cpu)"
+                />
+                <span>{{ cpu }}</span>
+              </label>
+            }
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-title">Graphics brand</span>
+          <div class="checkbox-list">
+            @for (gpu of opts.gpu_brands; track gpu) {
+              <label class="checkbox-item">
+                <input
+                  type="checkbox"
+                  [checked]="filters().gpuBrands.includes(gpu)"
+                  (change)="toggleListFilter('gpuBrands', gpu)"
+                />
+                <span>{{ gpu }}</span>
+              </label>
+            }
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-title">Operating system</span>
+          <div class="checkbox-list">
+            @for (os of opts.os_types; track os) {
+              <label class="checkbox-item">
+                <input
+                  type="checkbox"
+                  [checked]="filters().osTypes.includes(os)"
+                  (change)="toggleListFilter('osTypes', os)"
+                />
+                <span>{{ os }}</span>
+              </label>
+            }
+          </div>
+        </div>
+      }
+    </aside>
+
+    <!-- Results Column -->
+    <div class="results-area">
+      @if (compareNotice()) {
+        <div class="tm-alert tm-alert-warning notice-gap" role="status">
+          <span>{{ compareNotice() }}</span>
+          <a routerLink="/compare" class="tm-btn tm-btn-sm tm-btn-secondary">Open Compare</a>
+        </div>
+      }
+
+      @if (!loading() && !error()) {
+        <div class="results-meta">
+          <span>
+            Showing <strong>{{ products().length }}</strong> of <strong>{{ total() }}</strong> matching computers
+          </span>
+          @if (totalPages() > 1) {
+            <span>Page {{ filters().page }} of {{ totalPages() }}</span>
+          }
+        </div>
+      }
+
+      @if (loading()) {
+        <div class="tm-product-grid">
+          @for (s of skeletons; track s) {
+            <app-skeleton-card />
+          }
+        </div>
+      } @else if (error()) {
+        <app-error-banner [message]="error()!" (retry)="fetchProducts()" />
+      } @else if (products().length === 0) {
+        <div class="tm-empty-state">
+          <h2>No computers match your filters</h2>
+          <p>Try widening your price range, clearing brand filters, or changing your search query.</p>
+          <div class="tm-empty-actions">
+            <button type="button" class="tm-btn tm-btn-primary" (click)="resetFilters()">
+              Reset Filters
+            </button>
+          </div>
+        </div>
+      } @else {
+        <div class="tm-product-grid">
+          @for (product of products(); track product.product_id) {
+            <app-product-card
+              [product]="product"
+              scoreMode="none"
+              [showExplanations]="false"
+              (compareLimitReached)="onCompareLimitReached()"
+            />
+          }
+        </div>
+
+        @if (totalPages() > 1) {
+          <nav class="pagination" aria-label="Catalog pagination">
+            <button
+              type="button"
+              class="tm-btn tm-btn-secondary tm-btn-sm"
+              [disabled]="filters().page <= 1"
+              (click)="goToPage(filters().page - 1)"
+            >
+              Previous
+            </button>
+
+            <span class="page-indicator">
+              Page {{ filters().page }} of {{ totalPages() }}
+            </span>
+
+            <button
+              type="button"
+              class="tm-btn tm-btn-secondary tm-btn-sm"
+              [disabled]="filters().page >= totalPages()"
+              (click)="goToPage(filters().page + 1)"
+            >
+              Next
+            </button>
+          </nav>
+        }
+      }
+    </div>
+  </div>
+</section>

@@ -1,0 +1,952 @@
+<section class="tm-container tm-page q-shell">
+  <div class="tm-page-header">
+    <div>
+      <h1 class="tm-page-title">Find Your Ideal Computer</h1>
+      <p class="tm-page-subtitle">
+        Answer a few questions about your budget, activities, and preferences. No technical expertise required.
+      </p>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="tm-card tm-card-body">
+      <div class="tm-skeleton" style="height: 2rem; width: 45%; margin-bottom: 1rem;"></div>
+      <div class="tm-skeleton" style="height: 8rem; width: 100%; margin-bottom: 1rem;"></div>
+      <div class="tm-skeleton" style="height: 4rem; width: 70%;"></div>
+    </div>
+  } @else if (loadError()) {
+    <app-error-banner [message]="loadError()!" (retry)="loadData()" />
+  } @else if (options(); as opts) {
+    <!-- Stepper -->
+    <nav class="stepper" aria-label="Questionnaire progress">
+      @for (step of visibleSteps(); track step.number) {
+        <button
+          type="button"
+          class="step-item"
+          [class.active]="currentStep() === step.number"
+          [class.completed]="currentStep() > step.number"
+          (click)="goToStep(step.number)"
+        >
+          <span class="step-num">{{ step.number }}</span>
+          <span class="step-label">{{ step.title }}</span>
+        </button>
+      }
+    </nav>
+
+    @if (validationError()) {
+      <div class="tm-alert tm-alert-warning q-banner" role="alert">
+        <span>{{ validationError() }}</span>
+      </div>
+    }
+
+    @if (submitError()) {
+      <div class="tm-alert tm-alert-error q-banner" role="alert">
+        <span>{{ submitError() }}</span>
+      </div>
+    }
+
+    <div class="tm-card tm-card-body q-card">
+      <!-- STEP 1: Device Type & Budget -->
+      @if (currentStep() === 1) {
+        <div class="step-section">
+          <h2 class="step-heading">Step 1 — Device Type and Budget</h2>
+
+          <div class="question-block">
+            <h3 class="q-title">What type of computer are you looking for?</h3>
+            <div class="choice-grid cols-3">
+              @for (type of opts.device_types; track type) {
+                <button
+                  type="button"
+                  class="choice-card"
+                  [class.selected]="draft().deviceType === type"
+                  (click)="setDeviceType(type)"
+                >
+                  <strong>{{ type }}</strong>
+                  <span>
+                    {{ type === 'Laptop' ? 'Portable all-in-one computer' : 'Stationary desktop PC' }}
+                  </span>
+                </button>
+              }
+              <button
+                type="button"
+                class="choice-card"
+                [class.selected]="draft().deviceType === null"
+                (click)="setDeviceType(null)"
+              >
+                <strong>I'm not sure yet</strong>
+                <span>Recommend both laptops and desktops</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="question-block">
+            <h3 class="q-title">What is your approximate budget?</h3>
+            <div class="choice-grid cols-2">
+              <button
+                type="button"
+                class="choice-card"
+                [class.selected]="draft().hasBudget"
+                (click)="setHasBudget(true)"
+              >
+                <strong>Set a budget (RON)</strong>
+                <span>Filter and score around your target price</span>
+              </button>
+              <button
+                type="button"
+                class="choice-card"
+                [class.selected]="!draft().hasBudget"
+                (click)="setHasBudget(false)"
+              >
+                <strong>I don't have a fixed budget</strong>
+                <span>Explore options across all price ranges</span>
+              </button>
+            </div>
+
+            @if (draft().hasBudget) {
+              <div class="budget-input-panel">
+                <label for="budgetInput" class="field-label">Target budget in RON</label>
+                <div class="budget-row">
+                  <input
+                    id="budgetInput"
+                    type="number"
+                    min="1"
+                    step="100"
+                    class="tm-input budget-input"
+                    placeholder="e.g. 5000"
+                    [ngModel]="draft().budget"
+                    (ngModelChange)="setBudgetValue($event)"
+                  />
+                  <span class="currency-suffix">RON</span>
+                </div>
+
+                <div class="flex-block">
+                  <h4 class="sub-q-title">How flexible is your budget?</h4>
+                  <div class="choice-grid cols-3">
+                    @for (flex of opts.budget_flexibilities; track flex) {
+                      <button
+                        type="button"
+                        class="choice-card compact"
+                        [class.selected]="draft().budgetFlexibility === flex"
+                        (click)="setBudgetFlexibility(flex)"
+                      >
+                        <strong>{{ formatFlexLabel(flex) }}</strong>
+                      </button>
+                    }
+                  </div>
+                  @if (maxAllowedBudgetPreview(); as maxBudget) {
+                    <p class="helper-note">
+                      Maximum accepted price: <strong>{{ maxBudget }}</strong>
+                    </p>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- STEP 2: Intended Usage -->
+      @if (currentStep() === 2) {
+        <div class="step-section">
+          <h2 class="step-heading">Step 2 — Intended Usage</h2>
+
+          <div class="question-block">
+            <h3 class="q-title">What will you mainly use your computer for?</h3>
+            <p class="q-hint">Select at least one activity. TechMatch combines requirements across all selected tasks.</p>
+
+            <div class="choice-grid cols-2">
+              @for (workload of opts.workloads; track workload) {
+                <button
+                  type="button"
+                  class="choice-card"
+                  [class.selected]="isWorkloadSelected(workload)"
+                  (click)="toggleWorkload(workload)"
+                >
+                  <strong>{{ workload }}</strong>
+                  <span>{{ workloadInfo[workload].description }}</span>
+                </button>
+              }
+            </div>
+          </div>
+
+          @if (selectedWorkloadsList().length > 0) {
+            <div class="question-block">
+              <h3 class="q-title">How demanding is each of your selected activities?</h3>
+              <div class="intensity-list">
+                @for (entry of selectedWorkloadsList(); track entry[0]) {
+                  <div class="intensity-row">
+                    <div class="intensity-header">
+                      <strong>{{ entry[0] }}</strong>
+                    </div>
+                    <div class="choice-grid cols-3">
+                      @for (level of opts.intensities; track level) {
+                        <button
+                          type="button"
+                          class="choice-card compact"
+                          [class.selected]="getWorkloadIntensity(entry[0]) === level"
+                          (click)="setWorkloadIntensity(entry[0], level)"
+                        >
+                          <strong>{{ level }}</strong>
+                          <span>{{ workloadInfo[entry[0]].examples[level] }}</span>
+                        </button>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- STEP 3: Personal Preferences -->
+      @if (currentStep() === 3) {
+        <div class="step-section">
+          <h2 class="step-heading">Step 3 — Personal Preferences</h2>
+
+          <div class="question-block">
+            <div class="q-header-row">
+              <div>
+                <h3 class="q-title">What matters most to you when choosing a computer?</h3>
+                <p class="q-hint">
+                  Select up to 2 priorities. High performance, Affordable price, and Price-performance balance are mutually exclusive.
+                </p>
+              </div>
+              <button
+                type="button"
+                class="tm-btn tm-btn-sm tm-btn-ghost"
+                [class.active-clear]="draft().priorities.length === 0"
+                (click)="clearPriorities()"
+              >
+                No specific priority
+              </button>
+            </div>
+
+            <div class="chip-grid">
+              @for (priority of availablePriorities(); track priority) {
+                <button
+                  type="button"
+                  class="chip-btn"
+                  [class.selected]="isPrioritySelected(priority)"
+                  (click)="togglePriority(priority)"
+                >
+                  {{ priority }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="question-block">
+            <div class="q-header-row">
+              <div>
+                <h3 class="q-title">Do you have a preferred operating system?</h3>
+                <p class="q-hint">Select one or more, or leave as No preference.</p>
+              </div>
+              <button
+                type="button"
+                class="tm-btn tm-btn-sm tm-btn-ghost"
+                [class.active-clear]="draft().osSelected.length === 0"
+                (click)="clearOs()"
+              >
+                No preference
+              </button>
+            </div>
+
+            <div class="chip-grid">
+              @for (os of opts.operating_systems; track os) {
+                <button
+                  type="button"
+                  class="chip-btn"
+                  [class.selected]="isOsSelected(os)"
+                  (click)="toggleOs(os)"
+                >
+                  {{ os }}
+                </button>
+              }
+            </div>
+
+            @if (draft().osSelected.length > 0) {
+              <div class="mode-bar">
+                <span>Is this a mandatory requirement or just a preference?</span>
+                <div class="mode-toggle">
+                  <button
+                    type="button"
+                    class="mode-btn"
+                    [class.active]="draft().osMode === 'preferred'"
+                    (click)="setOsMode('preferred')"
+                  >
+                    Preferred
+                  </button>
+                  <button
+                    type="button"
+                    class="mode-btn"
+                    [class.active]="draft().osMode === 'required'"
+                    (click)="setOsMode('required')"
+                  >
+                    Required
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- STEP 4: Portability & Display (Laptop / Undecided only) -->
+      @if (currentStep() === 4 && !isDesktop()) {
+        <div class="step-section">
+          <h2 class="step-heading">Step 4 — Portability and Display</h2>
+
+          <div class="question-block">
+            <h3 class="q-title">How important is portability to you?</h3>
+            <p class="q-hint">Target weights are used for scoring rather than strict cutoffs.</p>
+            <div class="choice-grid cols-2">
+              @for (port of opts.portability_options; track port) {
+                <button
+                  type="button"
+                  class="choice-card"
+                  [class.selected]="draft().portability === port"
+                  (click)="setPortability(port)"
+                >
+                  <strong>{{ port }}</strong>
+                  <span>{{ portabilityDescriptions[port] }}</span>
+                </button>
+              }
+              <button
+                type="button"
+                class="choice-card"
+                [class.selected]="draft().portability === null"
+                (click)="setPortability(null)"
+              >
+                <strong>No preference</strong>
+                <span>Any laptop weight is fine</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="question-block">
+            <h3 class="q-title">What screen size would you prefer?</h3>
+            <div class="choice-grid cols-2">
+              @for (size of opts.display_sizes; track size) {
+                <button
+                  type="button"
+                  class="choice-card"
+                  [class.selected]="draft().displaySize === size"
+                  (click)="setDisplaySize(size)"
+                >
+                  <strong>{{ size }}</strong>
+                  <span>{{ displaySizeDescriptions[size] }}</span>
+                </button>
+              }
+              <button
+                type="button"
+                class="choice-card"
+                [class.selected]="draft().displaySize === null"
+                (click)="setDisplaySize(null)"
+              >
+                <strong>No preference</strong>
+                <span>Any screen size</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- STEP 5: Advanced Hardware Preferences (Optional) -->
+      @if (currentStep() === 5) {
+        <div class="step-section">
+          <div class="step5-header">
+            <div>
+              <h2 class="step-heading">Step 5 — Advanced Hardware Preferences (Optional)</h2>
+              <p class="q-hint">
+                Not sure about technical specifications? You can skip this section. TechMatch will estimate suitable hardware based on your intended usage.
+              </p>
+            </div>
+            <button type="button" class="tm-btn tm-btn-secondary" (click)="skipToReview()">
+              Skip to Review
+            </button>
+          </div>
+
+          <div class="tm-alert tm-alert-info">
+            <div>
+              <strong>Preferred vs. Required:</strong>
+              <strong>Preferred</strong> guides the match score without hiding close alternatives.
+              <strong>Required</strong> strictly excludes computers that do not meet the rule.
+            </div>
+          </div>
+
+          <!-- Q9 RAM -->
+          <div class="question-block">
+            <div class="q-header-row">
+              <h3 class="q-title">How much RAM would you prefer?</h3>
+              <div class="mode-toggle">
+                <button
+                  type="button"
+                  class="mode-btn"
+                  [class.active]="draft().ramMode === 'preferred'"
+                  (click)="setRamMode('preferred')"
+                >
+                  Preferred
+                </button>
+                <button
+                  type="button"
+                  class="mode-btn"
+                  [class.active]="draft().ramMode === 'required'"
+                  (click)="setRamMode('required')"
+                >
+                  Required (min)
+                </button>
+              </div>
+            </div>
+            <div class="chip-grid">
+              @for (ram of opts.ram_options; track ram) {
+                <button
+                  type="button"
+                  class="chip-btn"
+                  [class.selected]="draft().ram === ram"
+                  (click)="setRam(ram)"
+                >
+                  {{ ram }} GB
+                </button>
+              }
+              <button
+                type="button"
+                class="chip-btn"
+                [class.selected]="draft().ram === null"
+                (click)="setRam(null)"
+              >
+                No preference
+              </button>
+            </div>
+          </div>
+
+          <!-- Q10 Storage -->
+          <div class="question-block">
+            <div class="q-header-row">
+              <h3 class="q-title">How much storage would you prefer?</h3>
+              <div class="mode-toggle">
+                <button
+                  type="button"
+                  class="mode-btn"
+                  [class.active]="draft().storageMode === 'preferred'"
+                  (click)="setStorageMode('preferred')"
+                >
+                  Preferred
+                </button>
+                <button
+                  type="button"
+                  class="mode-btn"
+                  [class.active]="draft().storageMode === 'required'"
+                  (click)="setStorageMode('required')"
+                >
+                  Required (min)
+                </button>
+              </div>
+            </div>
+            <div class="chip-grid">
+              @for (storage of opts.storage_options; track storage) {
+                <button
+                  type="button"
+                  class="chip-btn"
+                  [class.selected]="draft().storage === storage"
+                  (click)="setStorage(storage)"
+                >
+                  {{ formatStorageLabel(storage) }}
+                </button>
+              }
+              <button
+                type="button"
+                class="chip-btn"
+                [class.selected]="draft().storage === null"
+                (click)="setStorage(null)"
+              >
+                No preference
+              </button>
+            </div>
+          </div>
+
+          <!-- Q11 GPU Type -->
+          <div class="question-block">
+            <div class="q-header-row">
+              <h3 class="q-title">What type of graphics card would you prefer?</h3>
+              <div class="mode-toggle">
+                <button
+                  type="button"
+                  class="mode-btn"
+                  [class.active]="draft().gpuTypeMode === 'preferred'"
+                  (click)="setGpuTypeMode('preferred')"
+                >
+                  Preferred
+                </button>
+                <button
+                  type="button"
+                  class="mode-btn"
+                  [class.active]="draft().gpuTypeMode === 'required'"
+                  (click)="setGpuTypeMode('required')"
+                >
+                  Required
+                </button>
+              </div>
+            </div>
+            <div class="choice-grid cols-3">
+              <button
+                type="button"
+                class="choice-card compact"
+                [class.selected]="draft().gpuType === 'integrated'"
+                (click)="setGpuType('integrated')"
+              >
+                <strong>Integrated graphics</strong>
+                <span>Suitable for everyday tasks and energy efficiency</span>
+              </button>
+              <button
+                type="button"
+                class="choice-card compact"
+                [class.selected]="draft().gpuType === 'dedicated'"
+                (click)="setGpuType('dedicated')"
+              >
+                <strong>Dedicated graphics</strong>
+                <span>Better for gaming, rendering, and heavy GPU workloads</span>
+              </button>
+              <button
+                type="button"
+                class="choice-card compact"
+                [class.selected]="draft().gpuType === null"
+                (click)="setGpuType(null)"
+              >
+                <strong>No preference</strong>
+                <span>Let TechMatch decide</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Q12 VRAM (hidden when integrated is Required) -->
+          @if (!isIntegratedRequired()) {
+            <div class="question-block">
+              <div class="q-header-row">
+                <h3 class="q-title">How much dedicated graphics memory (VRAM) would you prefer?</h3>
+                <div class="mode-toggle">
+                  <button
+                    type="button"
+                    class="mode-btn"
+                    [class.active]="draft().vramMode === 'preferred'"
+                    (click)="setVramMode('preferred')"
+                  >
+                    Preferred
+                  </button>
+                  <button
+                    type="button"
+                    class="mode-btn"
+                    [class.active]="draft().vramMode === 'required'"
+                    (click)="setVramMode('required')"
+                  >
+                    Required (min)
+                  </button>
+                </div>
+              </div>
+              <div class="chip-grid">
+                @for (vram of opts.vram_options; track vram) {
+                  <button
+                    type="button"
+                    class="chip-btn"
+                    [class.selected]="draft().vram === vram"
+                    (click)="setVram(vram)"
+                  >
+                    {{ vram }} GB
+                  </button>
+                }
+                <button
+                  type="button"
+                  class="chip-btn"
+                  [class.selected]="draft().vram === null"
+                  (click)="setVram(null)"
+                >
+                  No preference
+                </button>
+              </div>
+            </div>
+          }
+
+          <!-- Q13 Resolution (hidden for Desktop) -->
+          @if (!isDesktop()) {
+            <div class="question-block">
+              <div class="q-header-row">
+                <h3 class="q-title">What display resolution would you prefer?</h3>
+                <div class="mode-toggle">
+                  <button
+                    type="button"
+                    class="mode-btn"
+                    [class.active]="draft().resolutionMode === 'preferred'"
+                    (click)="setResolutionMode('preferred')"
+                  >
+                    Preferred
+                  </button>
+                  <button
+                    type="button"
+                    class="mode-btn"
+                    [class.active]="draft().resolutionMode === 'required'"
+                    (click)="setResolutionMode('required')"
+                  >
+                    Required (min)
+                  </button>
+                </div>
+              </div>
+              <div class="chip-grid">
+                @for (res of opts.resolutions; track res) {
+                  <button
+                    type="button"
+                    class="chip-btn"
+                    [class.selected]="draft().resolution === res"
+                    (click)="setResolution(res)"
+                  >
+                    {{ res }}
+                  </button>
+                }
+                <button
+                  type="button"
+                  class="chip-btn"
+                  [class.selected]="draft().resolution === null"
+                  (click)="setResolution(null)"
+                >
+                  No preference
+                </button>
+              </div>
+            </div>
+          }
+
+          <!-- Q14 Brands -->
+          <div class="question-block">
+            <div class="q-header-row">
+              <h3 class="q-title">Do you have any preferred computer brands?</h3>
+              <div class="header-tools">
+                <button type="button" class="tm-btn tm-btn-sm tm-btn-ghost" (click)="clearBrands()">
+                  No preference
+                </button>
+                <div class="mode-toggle">
+                  <button
+                    type="button"
+                    class="mode-btn"
+                    [class.active]="draft().brandsMode === 'preferred'"
+                    (click)="setBrandsMode('preferred')"
+                  >
+                    Preferred
+                  </button>
+                  <button
+                    type="button"
+                    class="mode-btn"
+                    [class.active]="draft().brandsMode === 'required'"
+                    (click)="setBrandsMode('required')"
+                  >
+                    Required
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="chip-grid">
+              @for (brand of opts.brands; track brand) {
+                <button
+                  type="button"
+                  class="chip-btn"
+                  [class.selected]="draft().brands.includes(brand)"
+                  (click)="toggleBrand(brand)"
+                >
+                  {{ formatBrand(brand) }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <!-- Q15 CPU Brands -->
+          <div class="question-block">
+            <div class="q-header-row">
+              <h3 class="q-title">Do you have a preferred processor manufacturer?</h3>
+              <div class="header-tools">
+                <button type="button" class="tm-btn tm-btn-sm tm-btn-ghost" (click)="clearCpuBrands()">
+                  No preference
+                </button>
+                <div class="mode-toggle">
+                  <button
+                    type="button"
+                    class="mode-btn"
+                    [class.active]="draft().cpuBrandsMode === 'preferred'"
+                    (click)="setCpuBrandsMode('preferred')"
+                  >
+                    Preferred
+                  </button>
+                  <button
+                    type="button"
+                    class="mode-btn"
+                    [class.active]="draft().cpuBrandsMode === 'required'"
+                    (click)="setCpuBrandsMode('required')"
+                  >
+                    Required
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="chip-grid">
+              @for (cpu of opts.cpu_brands; track cpu) {
+                <button
+                  type="button"
+                  class="chip-btn"
+                  [class.selected]="draft().cpuBrands.includes(cpu)"
+                  (click)="toggleCpuBrand(cpu)"
+                >
+                  {{ cpu }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <!-- Q16 GPU Brands -->
+          <div class="question-block">
+            <div class="q-header-row">
+              <h3 class="q-title">Do you have a preferred graphics manufacturer?</h3>
+              <div class="header-tools">
+                <button type="button" class="tm-btn tm-btn-sm tm-btn-ghost" (click)="clearGpuBrands()">
+                  No preference
+                </button>
+                <div class="mode-toggle">
+                  <button
+                    type="button"
+                    class="mode-btn"
+                    [class.active]="draft().gpuBrandsMode === 'preferred'"
+                    (click)="setGpuBrandsMode('preferred')"
+                  >
+                    Preferred
+                  </button>
+                  <button
+                    type="button"
+                    class="mode-btn"
+                    [class.active]="draft().gpuBrandsMode === 'required'"
+                    (click)="setGpuBrandsMode('required')"
+                  >
+                    Required
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="chip-grid">
+              @for (gpu of opts.gpu_brands; track gpu) {
+                <button
+                  type="button"
+                  class="chip-btn"
+                  [class.selected]="draft().gpuBrands.includes(gpu)"
+                  (click)="toggleGpuBrand(gpu)"
+                >
+                  {{ gpu }}
+                </button>
+              }
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- STEP 6: Review -->
+      @if (currentStep() === 6) {
+        @let summary = reviewSummaryPayload();
+        <div class="step-section">
+          <h2 class="step-heading">Step 6 — Review and Recommendations</h2>
+          <p class="q-hint">Review your selections below. You can edit any section before generating recommendations.</p>
+
+          <div class="review-grid">
+            <div class="review-card">
+              <div class="review-card-head">
+                <h3>Device &amp; Budget</h3>
+                <button type="button" class="tm-btn tm-btn-sm tm-btn-ghost" (click)="goToStep(1)">Edit</button>
+              </div>
+              <dl class="review-dl">
+                <div>
+                  <dt>Device type</dt>
+                  <dd>{{ summary.device_type ?? 'Laptop or Desktop' }}</dd>
+                </div>
+                <div>
+                  <dt>Budget</dt>
+                  <dd>{{ summary.budget ? formatPrice(summary.budget) : 'No fixed budget' }}</dd>
+                </div>
+                @if (summary.budget) {
+                  <div>
+                    <dt>Flexibility</dt>
+                    <dd>{{ Math.round((summary.budget_flexibility ?? 0) * 100) }}%</dd>
+                  </div>
+                }
+              </dl>
+            </div>
+
+            <div class="review-card">
+              <div class="review-card-head">
+                <h3>Intended Usage</h3>
+                <button type="button" class="tm-btn tm-btn-sm tm-btn-ghost" (click)="goToStep(2)">Edit</button>
+              </div>
+              <ul class="review-list">
+                @for (entry of selectedWorkloadsList(); track entry[0]) {
+                  <li><strong>{{ entry[0] }}</strong> — {{ entry[1] }}</li>
+                }
+              </ul>
+            </div>
+
+            <div class="review-card">
+              <div class="review-card-head">
+                <h3>Priorities &amp; OS</h3>
+                <button type="button" class="tm-btn tm-btn-sm tm-btn-ghost" (click)="goToStep(3)">Edit</button>
+              </div>
+              <dl class="review-dl">
+                <div>
+                  <dt>Priorities</dt>
+                  <dd>
+                    {{ (summary.priorities?.length ?? 0) > 0 ? summary.priorities!.join(', ') : 'No specific priority' }}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Operating system</dt>
+                  <dd>
+                    @if ((summary.categorical_requirements?.os_type?.length ?? 0) > 0) {
+                      <span class="tm-badge tm-badge-warning">Required</span>
+                      {{ summary.categorical_requirements!.os_type!.join(', ') }}
+                    } @else if ((summary.categorical_preferences?.os_type?.length ?? 0) > 0) {
+                      <span class="tm-badge tm-badge-primary">Preferred</span>
+                      {{ summary.categorical_preferences!.os_type!.join(', ') }}
+                    } @else {
+                      No preference
+                    }
+                  </dd>
+                </div>
+              </dl>
+            </div>
+
+            @if (!isDesktop()) {
+              <div class="review-card">
+                <div class="review-card-head">
+                  <h3>Portability &amp; Display</h3>
+                  <button type="button" class="tm-btn tm-btn-sm tm-btn-ghost" (click)="goToStep(4)">Edit</button>
+                </div>
+                <dl class="review-dl">
+                  <div>
+                    <dt>Portability</dt>
+                    <dd>{{ summary.portability ?? 'No preference' }}</dd>
+                  </div>
+                  <div>
+                    <dt>Display size</dt>
+                    <dd>{{ summary.display_size ?? 'No preference' }}</dd>
+                  </div>
+                </dl>
+              </div>
+            }
+
+            <div class="review-card review-card-wide">
+              <div class="review-card-head">
+                <h3>Advanced Hardware Specs</h3>
+                <button type="button" class="tm-btn tm-btn-sm tm-btn-ghost" (click)="goToStep(5)">Edit</button>
+              </div>
+              <dl class="review-dl">
+                <div>
+                  <dt>RAM</dt>
+                  <dd>
+                    @if (summary.numerical_requirements?.ram_gb) {
+                      <span class="tm-badge tm-badge-warning">Required &ge;</span> {{ summary.numerical_requirements!.ram_gb }} GB
+                    } @else if (summary.preferred_ram) {
+                      <span class="tm-badge tm-badge-primary">Preferred</span> {{ summary.preferred_ram }} GB
+                    } @else {
+                      No preference
+                    }
+                  </dd>
+                </div>
+                <div>
+                  <dt>Storage</dt>
+                  <dd>
+                    @if (summary.numerical_requirements?.storage_gb) {
+                      <span class="tm-badge tm-badge-warning">Required &ge;</span> {{ formatStorageLabel(summary.numerical_requirements!.storage_gb!) }}
+                    } @else if (summary.preferred_storage) {
+                      <span class="tm-badge tm-badge-primary">Preferred</span> {{ formatStorageLabel(summary.preferred_storage) }}
+                    } @else {
+                      No preference
+                    }
+                  </dd>
+                </div>
+                <div>
+                  <dt>Graphics type</dt>
+                  <dd>
+                    @if ((summary.categorical_requirements?.gpu_type?.length ?? 0) > 0) {
+                      <span class="tm-badge tm-badge-warning">Required</span> {{ summary.categorical_requirements!.gpu_type!.join(', ') }}
+                    } @else if ((summary.categorical_preferences?.gpu_type?.length ?? 0) > 0) {
+                      <span class="tm-badge tm-badge-primary">Preferred</span> {{ summary.categorical_preferences!.gpu_type!.join(', ') }}
+                    } @else {
+                      No preference
+                    }
+                  </dd>
+                </div>
+                <div>
+                  <dt>VRAM</dt>
+                  <dd>
+                    @if (summary.numerical_requirements?.gpu_vram_gb) {
+                      <span class="tm-badge tm-badge-warning">Required &ge;</span> {{ summary.numerical_requirements!.gpu_vram_gb }} GB
+                    } @else if (summary.preferred_vram) {
+                      <span class="tm-badge tm-badge-primary">Preferred</span> {{ summary.preferred_vram }} GB
+                    } @else {
+                      No preference
+                    }
+                  </dd>
+                </div>
+                @if (!isDesktop()) {
+                  <div>
+                    <dt>Resolution</dt>
+                    <dd>
+                      @if (summary.numerical_requirements?.display_megapixels) {
+                        <span class="tm-badge tm-badge-warning">Required</span> {{ draft().resolution }}
+                      } @else if (summary.preferred_resolution) {
+                        <span class="tm-badge tm-badge-primary">Preferred</span> {{ summary.preferred_resolution }}
+                      } @else {
+                        No preference
+                      }
+                    </dd>
+                  </div>
+                }
+                <div>
+                  <dt>Brands</dt>
+                  <dd>
+                    @if ((summary.categorical_requirements?.brand?.length ?? 0) > 0) {
+                      <span class="tm-badge tm-badge-warning">Required</span>
+                      {{ summary.categorical_requirements!.brand!.map(formatBrand).join(', ') }}
+                    } @else if ((summary.categorical_preferences?.brand?.length ?? 0) > 0) {
+                      <span class="tm-badge tm-badge-primary">Preferred</span>
+                      {{ summary.categorical_preferences!.brand!.map(formatBrand).join(', ') }}
+                    } @else {
+                      No preference
+                    }
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Footer Navigation -->
+      <div class="q-footer">
+        <div>
+          @if (currentStep() > 1) {
+            <button type="button" class="tm-btn tm-btn-secondary" (click)="prevStep()" [disabled]="submitting()">
+              Back
+            </button>
+          }
+        </div>
+
+        <div class="q-footer-right">
+          @if (currentStep() < 6) {
+            <button type="button" class="tm-btn tm-btn-primary" (click)="nextStep()">
+              Continue
+            </button>
+          } @else {
+            <button
+              type="button"
+              class="tm-btn tm-btn-primary tm-btn-lg"
+              [disabled]="submitting()"
+              (click)="submitQuestionnaire()"
+            >
+              {{ submitting() ? 'Finding matches...' : 'Find my computer' }}
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+  }
+</section>

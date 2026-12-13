@@ -1,0 +1,149 @@
+.section-block {
+  margin-bottom: 2.25rem;
+}
+
+.section-title {
+  margin: 0 0 0.4rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.section-subtitle {
+  margin: 0 0 1rem;
+  font-size: 0.9rem;
+  color: var(--tm-text-secondary);
+}
+
+.gap-bottom {
+  margin-bottom: 1.5rem;
+}
+
+.prefs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.prefs-wide {
+  grid-column: 1 / -1;
+}
+
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.card-head h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.pref-dl {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  font-size: 0.875rem;
+}
+
+.pref-dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.pref-dl dt {
+  color: var(--tm-text-muted);
+}
+
+.pref-dl dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+.pref-list {
+  margin: 0;
+  padding-left: 1.15rem;
+  font-size: 0.875rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.feedback-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.feedback-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.feedback-info {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.feedback-name {
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--tm-text);
+}
+
+.feedback-name:hover {
+  color: var(--tm-primary);
+}
+
+.feedback-meta {
+  font-size: 0.8rem;
+  color: var(--tm-text-muted);
+}
+
+.feedback-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.empty-inline {
+  margin: 0;
+  color: var(--tm-text-secondary);
+}
+
+.empty-inline a {
+  color: var(--tm-primary);
+  font-weight: 600;
+}
+
+.reset-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-color: var(--tm-danger-border);
+}
+
+.reset-title {
+  margin: 0 0 0.25rem;
+  font-size: 1.05rem;
+}
+
+.reset-desc {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--tm-text-secondary);
+}
+
+.confirm-actions {
+  display: flex;
+  gap: 0.5rem;
+}

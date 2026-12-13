@@ -1,0 +1,76 @@
+.compare-table-wrap {
+  overflow-x: auto;
+}
+
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 680px;
+  font-size: 0.875rem;
+}
+
+.compare-table th,
+.compare-table td {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--tm-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.compare-table thead th {
+  background: var(--tm-bg);
+  border-bottom: 2px solid var(--tm-border);
+}
+
+.compare-table tbody th {
+  width: 11rem;
+  color: var(--tm-text-muted);
+  font-weight: 600;
+  background: var(--tm-surface);
+}
+
+.spec-col {
+  width: 11rem;
+  color: var(--tm-text-muted);
+}
+
+.product-col {
+  min-width: 210px;
+}
+
+.col-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.col-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.col-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--tm-text);
+  text-decoration: none;
+  line-height: 1.3;
+}
+
+.col-title:hover {
+  color: var(--tm-primary);
+}
+
+.col-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.highlight-best {
+  background: var(--tm-success-soft);
+  color: #065f46;
+  font-weight: 700;
+}

@@ -1,0 +1,98 @@
+<section class="tm-container tm-page">
+  <div class="tm-page-header">
+    <div>
+      <h1 class="tm-page-title">Recommended For You</h1>
+      <p class="tm-page-subtitle">
+        Personalized matches ranked by your requirements and refined by your feedback.
+      </p>
+    </div>
+
+    <div class="header-controls">
+      <label class="topn-control">
+        <span>Show</span>
+        <select
+          class="tm-select topn-select"
+          [ngModel]="topN()"
+          (ngModelChange)="onTopNChange($event)"
+          [disabled]="loading() || refreshing()"
+        >
+          <option [ngValue]="10">Top 10</option>
+          <option [ngValue]="20">Top 20</option>
+          <option [ngValue]="30">Top 30</option>
+          <option [ngValue]="50">Top 50</option>
+        </select>
+      </label>
+
+      <a routerLink="/preferences" class="tm-btn tm-btn-secondary">
+        Edit Preferences
+      </a>
+    </div>
+  </div>
+
+  @if (!loading() && !error()) {
+    <div class="status-strip tm-card tm-card-body">
+      <div class="status-badges">
+        @if (hasHybridItems()) {
+          <span class="tm-badge tm-badge-accent">Hybrid Mode Active (40% KB + 60% CB)</span>
+        } @else {
+          <span class="tm-badge tm-badge-primary">Knowledge-Based Mode</span>
+        }
+        <span class="tm-badge tm-badge-neutral">
+          {{ items().length }} {{ items().length === 1 ? 'recommendation' : 'recommendations' }}
+        </span>
+        @if (likedCount() > 0 || dislikedCount() > 0) {
+          <a routerLink="/preferences" fragment="feedback" class="tm-badge tm-badge-success feedback-link">
+            {{ likedCount() }} liked &middot; {{ dislikedCount() }} disliked
+          </a>
+        }
+      </div>
+
+      @if (refreshing()) {
+        <span class="refresh-text">Updating recommendations based on your feedback...</span>
+      } @else {
+        <span class="hint-text">Like or dislike computers to adapt future rankings.</span>
+      }
+    </div>
+  }
+
+  @if (compareNotice()) {
+    <div class="tm-alert tm-alert-warning notice-gap" role="status">
+      <span>{{ compareNotice() }}</span>
+      <a routerLink="/compare" class="tm-btn tm-btn-sm tm-btn-secondary">Open Compare</a>
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="tm-product-grid">
+      @for (s of skeletons; track s) {
+        <app-skeleton-card />
+      }
+    </div>
+  } @else if (error()) {
+    <app-error-banner [message]="error()!" (retry)="loadInitial()" />
+  } @else if (items().length === 0) {
+    <div class="tm-empty-state">
+      <h2>No recommendations available for your current preferences and feedback.</h2>
+      <p>
+        Try relaxing strict hardware or budget requirements, reviewing your feedback history, or browsing the full catalog.
+      </p>
+      <div class="tm-empty-actions">
+        <a routerLink="/preferences" class="tm-btn tm-btn-primary">Edit Preferences</a>
+        <a routerLink="/explore" class="tm-btn tm-btn-secondary">Explore Products</a>
+        <a routerLink="/preferences" fragment="feedback" class="tm-btn tm-btn-secondary">Review Feedback</a>
+      </div>
+    </div>
+  } @else {
+    <div class="tm-product-grid" [class.is-refreshing]="refreshing()">
+      @for (product of items(); track product.product_id) {
+        <app-product-card
+          [product]="product"
+          scoreMode="match"
+          [showExplanations]="true"
+          (feedbackChanged)="refreshRecommendations()"
+          (compareLimitReached)="onCompareLimitReached()"
+        />
+      }
+    </div>
+  }
+</section>

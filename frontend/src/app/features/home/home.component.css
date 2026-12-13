@@ -1,0 +1,170 @@
+.hero-card {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 2rem;
+  padding: 2.5rem;
+  background: linear-gradient(135deg, #ffffff 0%, #f8faff 100%);
+  margin-bottom: 2rem;
+}
+
+.hero-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.hero-title {
+  margin: 0;
+  font-size: clamp(1.85rem, 3.2vw, 2.6rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  color: var(--tm-text);
+}
+
+.hero-subtitle {
+  margin: 0;
+  font-size: 1.02rem;
+  color: var(--tm-text-secondary);
+  max-width: 38rem;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.35rem;
+}
+
+.session-hint {
+  margin: 0.25rem 0 0;
+  font-size: 0.82rem;
+  color: var(--tm-text-muted);
+}
+
+.hero-alert {
+  width: 100%;
+}
+
+.hero-visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.visual-stack {
+  width: 100%;
+  max-width: 340px;
+}
+
+.visual-card {
+  background: var(--tm-surface);
+  border: 1px solid var(--tm-border);
+  border-radius: var(--tm-radius-lg);
+  padding: 1.25rem;
+  box-shadow: var(--tm-shadow-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.visual-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.visual-score {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--tm-success);
+}
+
+.visual-bar-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.visual-bar-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--tm-text-secondary);
+}
+
+.visual-track {
+  height: 0.45rem;
+  background: var(--tm-surface-muted);
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.visual-fill {
+  height: 100%;
+  border-radius: 9999px;
+}
+
+.visual-fill.kb {
+  background: var(--tm-primary);
+}
+
+.visual-fill.cb {
+  background: var(--tm-accent);
+}
+
+.visual-reasons {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.8rem;
+  color: var(--tm-text-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.25rem;
+}
+
+.pillar-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.pillar-icon {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.9rem;
+  background: var(--tm-primary-soft);
+  color: var(--tm-primary);
+}
+
+.pillar-card h2 {
+  margin: 0.2rem 0 0;
+  font-size: 1.02rem;
+  font-weight: 700;
+}
+
+.pillar-card p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--tm-text-secondary);
+}
+
+@media (max-width: 900px) {
+  .hero-card {
+    grid-template-columns: 1fr;
+    padding: 1.5rem;
+  }
+}

@@ -1,0 +1,161 @@
+<section class="tm-container tm-page">
+  <div class="tm-page-header">
+    <div>
+      <h1 class="tm-page-title">Compare Computers</h1>
+      <p class="tm-page-subtitle">
+        Side-by-side hardware, benchmark, and pricing comparison for up to 4 selected computers.
+      </p>
+    </div>
+
+    @if (products().length > 0) {
+      <button type="button" class="tm-btn tm-btn-danger" (click)="clearAll()">
+        Clear Comparison
+      </button>
+    }
+  </div>
+
+  @if (loading()) {
+    <div class="tm-card tm-card-body">
+      <div class="tm-skeleton" style="height: 16rem; width: 100%;"></div>
+    </div>
+  } @else if (error()) {
+    <app-error-banner [message]="error()!" (retry)="loadCompare()" />
+  } @else if (products().length === 0) {
+    <div class="tm-empty-state">
+      <h2>No computers selected for comparison</h2>
+      <p>
+        Click the <strong>Compare</strong> button on any computer in For You, Explore, or Product Details to compare specifications side by side.
+      </p>
+      <div class="tm-empty-actions">
+        <a routerLink="/for-you" class="tm-btn tm-btn-primary">View Recommendations</a>
+        <a routerLink="/explore" class="tm-btn tm-btn-secondary">Explore Catalog</a>
+      </div>
+    </div>
+  } @else {
+    <div class="tm-card compare-table-wrap">
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th scope="col" class="spec-col">Specification</th>
+            @for (p of products(); track p.product_id) {
+              <th scope="col" class="product-col">
+                <div class="col-head">
+                  <div class="col-badges">
+                    <span class="tm-badge tm-badge-neutral">{{ p.device_type }}</span>
+                    <span class="tm-badge tm-badge-primary">{{ formatBrand(p.brand) }}</span>
+                  </div>
+                  <a [routerLink]="['/products', p.product_id]" class="col-title">
+                    {{ p.product_name }}
+                  </a>
+                  <div class="col-actions">
+                    <app-feedback-buttons [productId]="p.product_id" [compact]="true" />
+                    <button
+                      type="button"
+                      class="tm-btn tm-btn-sm tm-btn-ghost"
+                      (click)="remove(p.product_id)"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                </div>
+              </th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>Price</th>
+            @for (p of products(); track p.product_id) {
+              <td [class.highlight-best]="lowestPrice() !== null && p.price_ron === lowestPrice()">
+                <strong>{{ formatPrice(p.price_ron) }}</strong>
+              </td>
+            }
+          </tr>
+          <tr>
+            <th>Processor</th>
+            @for (p of products(); track p.product_id) {
+              <td>{{ p.cpu_brand }} {{ p.cpu_family }} {{ p.cpu_model }}</td>
+            }
+          </tr>
+          <tr>
+            <th>CPU Benchmark</th>
+            @for (p of products(); track p.product_id) {
+              <td [class.highlight-best]="bestCpuScore() !== null && p.cpu_benchmark_score === bestCpuScore()">
+                {{ roundScore(p.cpu_benchmark_score) }}
+              </td>
+            }
+          </tr>
+          <tr>
+            <th>Graphics</th>
+            @for (p of products(); track p.product_id) {
+              <td>
+                {{ p.gpu_brand }} {{ p.gpu_model }}
+                ({{ p.gpu_type === 'dedicated' ? 'Dedicated' : 'Integrated' }})
+              </td>
+            }
+          </tr>
+          <tr>
+            <th>GPU VRAM</th>
+            @for (p of products(); track p.product_id) {
+              <td>{{ p.gpu_vram_gb !== null ? p.gpu_vram_gb + ' GB' : 'Not available' }}</td>
+            }
+          </tr>
+          <tr>
+            <th>GPU Benchmark</th>
+            @for (p of products(); track p.product_id) {
+              <td [class.highlight-best]="bestGpuScore() !== null && p.gpu_benchmark_score === bestGpuScore()">
+                {{ roundScore(p.gpu_benchmark_score) }}
+              </td>
+            }
+          </tr>
+          <tr>
+            <th>RAM</th>
+            @for (p of products(); track p.product_id) {
+              <td [class.highlight-best]="bestRam() !== null && p.ram_gb === bestRam()">
+                {{ p.ram_gb }} GB {{ p.ram_type ? '(' + p.ram_type + ')' : '' }}
+              </td>
+            }
+          </tr>
+          <tr>
+            <th>Storage</th>
+            @for (p of products(); track p.product_id) {
+              <td [class.highlight-best]="bestStorage() !== null && p.storage_gb === bestStorage()">
+                {{ formatStorageLabel(p.storage_gb) }}
+              </td>
+            }
+          </tr>
+          <tr>
+            <th>Operating System</th>
+            @for (p of products(); track p.product_id) {
+              <td>{{ p.operating_system }} ({{ p.os_type }})</td>
+            }
+          </tr>
+          <tr>
+            <th>Screen Size</th>
+            @for (p of products(); track p.product_id) {
+              <td>{{ p.display_size_inch !== null ? p.display_size_inch + ' inch' : 'Not available' }}</td>
+            }
+          </tr>
+          <tr>
+            <th>Resolution</th>
+            @for (p of products(); track p.product_id) {
+              <td>{{ formatResolution(p) }}</td>
+            }
+          </tr>
+          <tr>
+            <th>Weight</th>
+            @for (p of products(); track p.product_id) {
+              <td>{{ p.weight_kg !== null ? p.weight_kg + ' kg' : 'Not available' }}</td>
+            }
+          </tr>
+          <tr>
+            <th>Retailer</th>
+            @for (p of products(); track p.product_id) {
+              <td>{{ p.retailer || 'Not available' }}</td>
+            }
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

@@ -1,0 +1,319 @@
+<section class="tm-container tm-page">
+  <div class="tm-page-header">
+    <div>
+      <h1 class="tm-page-title">Preferences &amp; Profile</h1>
+      <p class="tm-page-subtitle">
+        Review your saved questionnaire answers, manage liked or disliked computers, or reset your anonymous session.
+      </p>
+    </div>
+
+    <div class="header-actions">
+      <a routerLink="/questionnaire" class="tm-btn tm-btn-primary">
+        {{ preferences() ? 'Edit Questionnaire' : 'Start Questionnaire' }}
+      </a>
+    </div>
+  </div>
+
+  @if (resetSuccess()) {
+    <div class="tm-alert tm-alert-success gap-bottom" role="status">
+      <span>Your profile was reset and a fresh anonymous session was created.</span>
+      <button type="button" class="tm-btn tm-btn-sm tm-btn-primary" (click)="goToQuestionnaire()">
+        Start New Questionnaire
+      </button>
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="tm-card tm-card-body">
+      <div class="tm-skeleton" style="height: 12rem; width: 100%;"></div>
+    </div>
+  } @else if (error()) {
+    <app-error-banner [message]="error()!" (retry)="loadAll()" />
+  } @else {
+    <!-- Saved Preferences -->
+    <section class="section-block">
+      <h2 class="section-title">Saved Preferences</h2>
+
+      @if (!preferences()) {
+        <div class="tm-empty-state">
+          <h3>You haven't completed the questionnaire yet</h3>
+          <p>Tell us how you'll use your computer to unlock personalized recommendations.</p>
+          <div class="tm-empty-actions">
+            <a routerLink="/questionnaire" class="tm-btn tm-btn-primary">Start Questionnaire</a>
+          </div>
+        </div>
+      } @else {
+        @let prefs = preferences()!;
+        <div class="prefs-grid">
+          <div class="tm-card tm-card-body">
+            <div class="card-head">
+              <h3>Device &amp; Budget</h3>
+              <a [routerLink]="['/questionnaire']" [queryParams]="{ step: 1 }" class="tm-btn tm-btn-sm tm-btn-ghost">
+                Edit
+              </a>
+            </div>
+            <dl class="pref-dl">
+              <div>
+                <dt>Device type</dt>
+                <dd>{{ prefs.device_type ?? 'Laptop or Desktop' }}</dd>
+              </div>
+              <div>
+                <dt>Budget</dt>
+                <dd>{{ prefs.budget ? formatPrice(prefs.budget) : 'No fixed budget' }}</dd>
+              </div>
+              @if (prefs.budget) {
+                <div>
+                  <dt>Budget flexibility</dt>
+                  <dd>{{ formatFlex(prefs.budget_flexibility) }}</dd>
+                </div>
+              }
+            </dl>
+          </div>
+
+          <div class="tm-card tm-card-body">
+            <div class="card-head">
+              <h3>Intended Usage</h3>
+              <a [routerLink]="['/questionnaire']" [queryParams]="{ step: 2 }" class="tm-btn tm-btn-sm tm-btn-ghost">
+                Edit
+              </a>
+            </div>
+            <ul class="pref-list">
+              @for (entry of workloadsList(); track entry[0]) {
+                <li><strong>{{ entry[0] }}</strong> — {{ entry[1] }}</li>
+              }
+            </ul>
+          </div>
+
+          <div class="tm-card tm-card-body">
+            <div class="card-head">
+              <h3>Priorities &amp; OS</h3>
+              <a [routerLink]="['/questionnaire']" [queryParams]="{ step: 3 }" class="tm-btn tm-btn-sm tm-btn-ghost">
+                Edit
+              </a>
+            </div>
+            <dl class="pref-dl">
+              <div>
+                <dt>Priorities</dt>
+                <dd>{{ (prefs.priorities?.length ?? 0) > 0 ? prefs.priorities!.join(', ') : 'None' }}</dd>
+              </div>
+              <div>
+                <dt>Operating system</dt>
+                <dd>
+                  @if ((prefs.categorical_requirements?.os_type?.length ?? 0) > 0) {
+                    <span class="tm-badge tm-badge-warning">Required</span>
+                    {{ prefs.categorical_requirements!.os_type!.join(', ') }}
+                  } @else if ((prefs.categorical_preferences?.os_type?.length ?? 0) > 0) {
+                    <span class="tm-badge tm-badge-primary">Preferred</span>
+                    {{ prefs.categorical_preferences!.os_type!.join(', ') }}
+                  } @else {
+                    No preference
+                  }
+                </dd>
+              </div>
+            </dl>
+          </div>
+
+          @if (prefs.device_type !== 'Desktop') {
+            <div class="tm-card tm-card-body">
+              <div class="card-head">
+                <h3>Portability &amp; Display</h3>
+                <a [routerLink]="['/questionnaire']" [queryParams]="{ step: 4 }" class="tm-btn tm-btn-sm tm-btn-ghost">
+                  Edit
+                </a>
+              </div>
+              <dl class="pref-dl">
+                <div><dt>Portability</dt><dd>{{ prefs.portability ?? 'No preference' }}</dd></div>
+                <div><dt>Screen size</dt><dd>{{ prefs.display_size ?? 'No preference' }}</dd></div>
+              </dl>
+            </div>
+          }
+
+          <div class="tm-card tm-card-body prefs-wide">
+            <div class="card-head">
+              <h3>Hardware Specifications</h3>
+              <a [routerLink]="['/questionnaire']" [queryParams]="{ step: 5 }" class="tm-btn tm-btn-sm tm-btn-ghost">
+                Edit
+              </a>
+            </div>
+            <dl class="pref-dl">
+              <div>
+                <dt>RAM</dt>
+                <dd>
+                  @if (prefs.numerical_requirements?.ram_gb) {
+                    <span class="tm-badge tm-badge-warning">Required &ge;</span> {{ prefs.numerical_requirements!.ram_gb }} GB
+                  } @else if (prefs.preferred_ram) {
+                    <span class="tm-badge tm-badge-primary">Preferred</span> {{ prefs.preferred_ram }} GB
+                  } @else {
+                    No preference
+                  }
+                </dd>
+              </div>
+              <div>
+                <dt>Storage</dt>
+                <dd>
+                  @if (prefs.numerical_requirements?.storage_gb) {
+                    <span class="tm-badge tm-badge-warning">Required &ge;</span> {{ formatStorageLabel(prefs.numerical_requirements!.storage_gb!) }}
+                  } @else if (prefs.preferred_storage) {
+                    <span class="tm-badge tm-badge-primary">Preferred</span> {{ formatStorageLabel(prefs.preferred_storage) }}
+                  } @else {
+                    No preference
+                  }
+                </dd>
+              </div>
+              <div>
+                <dt>Graphics type</dt>
+                <dd>
+                  @if ((prefs.categorical_requirements?.gpu_type?.length ?? 0) > 0) {
+                    <span class="tm-badge tm-badge-warning">Required</span> {{ prefs.categorical_requirements!.gpu_type!.join(', ') }}
+                  } @else if ((prefs.categorical_preferences?.gpu_type?.length ?? 0) > 0) {
+                    <span class="tm-badge tm-badge-primary">Preferred</span> {{ prefs.categorical_preferences!.gpu_type!.join(', ') }}
+                  } @else {
+                    No preference
+                  }
+                </dd>
+              </div>
+              <div>
+                <dt>VRAM</dt>
+                <dd>
+                  @if (prefs.numerical_requirements?.gpu_vram_gb) {
+                    <span class="tm-badge tm-badge-warning">Required &ge;</span> {{ prefs.numerical_requirements!.gpu_vram_gb }} GB
+                  } @else if (prefs.preferred_vram) {
+                    <span class="tm-badge tm-badge-primary">Preferred</span> {{ prefs.preferred_vram }} GB
+                  } @else {
+                    No preference
+                  }
+                </dd>
+              </div>
+              @if (prefs.device_type !== 'Desktop') {
+                <div>
+                  <dt>Resolution</dt>
+                  <dd>
+                    @if (prefs.numerical_requirements?.display_megapixels) {
+                      <span class="tm-badge tm-badge-warning">Required</span> {{ formatRequiredResolution(prefs.numerical_requirements!.display_megapixels) }}
+                    } @else if (prefs.preferred_resolution) {
+                      <span class="tm-badge tm-badge-primary">Preferred</span> {{ prefs.preferred_resolution }}
+                    } @else {
+                      No preference
+                    }
+                  </dd>
+                </div>
+              }
+              <div>
+                <dt>Brands</dt>
+                <dd>
+                  @if ((prefs.categorical_requirements?.brand?.length ?? 0) > 0) {
+                    <span class="tm-badge tm-badge-warning">Required</span>
+                    {{ prefs.categorical_requirements!.brand!.map(formatBrand).join(', ') }}
+                  } @else if ((prefs.categorical_preferences?.brand?.length ?? 0) > 0) {
+                    <span class="tm-badge tm-badge-primary">Preferred</span>
+                    {{ prefs.categorical_preferences!.brand!.map(formatBrand).join(', ') }}
+                  } @else {
+                    No preference
+                  }
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      }
+    </section>
+
+    <!-- Feedback History -->
+    <section id="feedback" class="section-block">
+      <h2 class="section-title">Your Feedback History</h2>
+      <p class="section-subtitle">
+        Liked products build your Content-Based profile for Hybrid recommendations. Rated products are excluded from For You results until you remove your feedback.
+      </p>
+
+      @if (feedbackItems().length === 0) {
+        <div class="tm-card tm-card-body">
+          <p class="empty-inline">No liked or disliked computers yet. Browse <a routerLink="/for-you">For You</a> or <a routerLink="/explore">Explore</a> to rate computers.</p>
+        </div>
+      } @else {
+        <div class="feedback-list">
+          @for (item of feedbackItems(); track item.product_id) {
+            <div class="tm-card tm-card-body feedback-row">
+              <div class="feedback-info">
+                <span
+                  class="tm-badge"
+                  [class.tm-badge-success]="item.interaction_type === 'like'"
+                  [class.tm-badge-warning]="item.interaction_type === 'dislike'"
+                >
+                  {{ item.interaction_type === 'like' ? 'Liked' : 'Disliked' }}
+                </span>
+
+                @if (item.product; as prod) {
+                  <div>
+                    <a [routerLink]="['/products', prod.product_id]" class="feedback-name">
+                      {{ prod.product_name }}
+                    </a>
+                    <div class="feedback-meta">
+                      {{ prod.device_type }} &middot; {{ formatPrice(prod.price_ron) }} &middot; {{ prod.ram_gb }} GB RAM
+                    </div>
+                  </div>
+                } @else {
+                  <span>Product #{{ item.product_id }}</span>
+                }
+              </div>
+
+              <div class="feedback-actions">
+                <button
+                  type="button"
+                  class="tm-btn tm-btn-sm tm-btn-secondary"
+                  (click)="switchFeedback(item.product_id, item.interaction_type === 'like' ? 'dislike' : 'like')"
+                >
+                  Switch to {{ item.interaction_type === 'like' ? 'Dislike' : 'Like' }}
+                </button>
+                <button
+                  type="button"
+                  class="tm-btn tm-btn-sm tm-btn-ghost"
+                  (click)="removeFeedback(item.product_id)"
+                >
+                  Remove
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </section>
+
+    <!-- Anonymous Session / Reset Profile -->
+    <section class="section-block">
+      <div class="tm-card tm-card-body reset-card">
+        <div>
+          <h2 class="reset-title">Anonymous Session &amp; Reset</h2>
+          <p class="reset-desc">
+            Session ID: <code>{{ sessionId() ?? 'Not initialized' }}</code>.
+            Resetting deletes your saved preferences and feedback from this browser session and starts fresh.
+          </p>
+        </div>
+
+        @if (!resetConfirm()) {
+          <button type="button" class="tm-btn tm-btn-danger" (click)="promptReset()">
+            Reset Profile
+          </button>
+        } @else {
+          <div class="confirm-actions">
+            <button
+              type="button"
+              class="tm-btn tm-btn-danger"
+              [disabled]="resetting()"
+              (click)="confirmResetProfile()"
+            >
+              {{ resetting() ? 'Resetting...' : 'Confirm Reset' }}
+            </button>
+            <button
+              type="button"
+              class="tm-btn tm-btn-secondary"
+              [disabled]="resetting()"
+              (click)="cancelReset()"
+            >
+              Cancel
+            </button>
+          </div>
+        }
+      </div>
+    </section>
+  }
+</section>
