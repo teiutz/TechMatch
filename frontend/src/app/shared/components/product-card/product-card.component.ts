@@ -29,6 +29,7 @@ export class ProductCardComponent {
   @Input() showExplanations = true;
 
   @Output() feedbackChanged = new EventEmitter<InteractionType | null>();
+  @Output() feedbackError = new EventEmitter<unknown>();
   @Output() compareLimitReached = new EventEmitter<void>();
 
   readonly explanationsExpanded = signal(false);

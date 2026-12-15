@@ -7,29 +7,31 @@
       </p>
     </div>
 
-    <div class="header-controls">
-      <label class="topn-control">
-        <span>Show</span>
-        <select
-          class="tm-select topn-select"
-          [ngModel]="topN()"
-          (ngModelChange)="onTopNChange($event)"
-          [disabled]="loading() || refreshing()"
-        >
-          <option [ngValue]="10">Top 10</option>
-          <option [ngValue]="20">Top 20</option>
-          <option [ngValue]="30">Top 30</option>
-          <option [ngValue]="50">Top 50</option>
-        </select>
-      </label>
+    @if (!needsQuestionnaire()) {
+      <div class="header-controls">
+        <label class="topn-control">
+          <span>Show</span>
+          <select
+            class="tm-select topn-select"
+            [ngModel]="topN()"
+            (ngModelChange)="onTopNChange($event)"
+            [disabled]="loading() || refreshing()"
+          >
+            <option [ngValue]="10">Top 10</option>
+            <option [ngValue]="20">Top 20</option>
+            <option [ngValue]="30">Top 30</option>
+            <option [ngValue]="50">Top 50</option>
+          </select>
+        </label>
 
-      <a routerLink="/preferences" class="tm-btn tm-btn-secondary">
-        Edit Preferences
-      </a>
-    </div>
+        <a routerLink="/preferences" class="tm-btn tm-btn-secondary">
+          Edit Preferences
+        </a>
+      </div>
+    }
   </div>
 
-  @if (!loading() && !error()) {
+  @if (!loading() && !error() && !needsQuestionnaire()) {
     <div class="status-strip tm-card tm-card-body">
       <div class="status-badges">
         @if (hasHybridItems()) {
@@ -55,6 +57,15 @@
     </div>
   }
 
+  @if (actionError()) {
+    <div class="tm-alert tm-alert-error notice-gap" role="alert">
+      <span>{{ actionError() }}</span>
+      <button type="button" class="tm-btn tm-btn-sm tm-btn-secondary" (click)="actionError.set(null)">
+        Dismiss
+      </button>
+    </div>
+  }
+
   @if (compareNotice()) {
     <div class="tm-alert tm-alert-warning notice-gap" role="status">
       <span>{{ compareNotice() }}</span>
@@ -70,6 +81,17 @@
     </div>
   } @else if (error()) {
     <app-error-banner [message]="error()!" (retry)="loadInitial()" />
+  } @else if (needsQuestionnaire()) {
+    <div class="tm-empty-state">
+      <h2>Complete the questionnaire to see your recommendations</h2>
+      <p>
+        Tell TechMatch about your budget, intended activities, and preferences so we can rank the best laptops and desktops for you.
+      </p>
+      <div class="tm-empty-actions">
+        <a routerLink="/questionnaire" class="tm-btn tm-btn-primary">Start Questionnaire</a>
+        <a routerLink="/explore" class="tm-btn tm-btn-secondary">Explore Catalog</a>
+      </div>
+    </div>
   } @else if (items().length === 0) {
     <div class="tm-empty-state">
       <h2>No recommendations available for your current preferences and feedback.</h2>
@@ -90,6 +112,7 @@
           scoreMode="match"
           [showExplanations]="true"
           (feedbackChanged)="refreshRecommendations()"
+          (feedbackError)="onFeedbackError($event)"
           (compareLimitReached)="onCompareLimitReached()"
         />
       }

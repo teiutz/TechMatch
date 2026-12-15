@@ -117,6 +117,7 @@
       [productId]="product.product_id"
       [compact]="true"
       (feedbackChanged)="feedbackChanged.emit($event)"
+      (feedbackError)="feedbackError.emit($event)"
     />
 
     <div class="footer-right">

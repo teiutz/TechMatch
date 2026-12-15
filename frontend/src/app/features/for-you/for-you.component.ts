@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { RecommendedProduct } from '../../core/models/api.models';
 import { extractApiErrorMessage } from '../../core/services/error-utils';
 import { InteractionService } from '../../core/services/interaction.service';
@@ -30,11 +30,12 @@ export class ForYouComponent implements OnInit {
   private readonly interactionService = inject(InteractionService);
   private readonly preferencesService = inject(PreferencesService);
   private readonly sessionService = inject(SessionService);
-  private readonly router = inject(Router);
 
   readonly loading = signal(true);
   readonly refreshing = signal(false);
+  readonly needsQuestionnaire = signal(false);
   readonly error = signal<string | null>(null);
+  readonly actionError = signal<string | null>(null);
   readonly compareNotice = signal<string | null>(null);
   readonly items = signal<RecommendedProduct[]>([]);
   readonly topN = signal(10);
@@ -54,19 +55,34 @@ export class ForYouComponent implements OnInit {
   async loadInitial(): Promise<void> {
     this.loading.set(true);
     this.error.set(null);
+    this.needsQuestionnaire.set(false);
 
     try {
       await this.sessionService.ensureSession();
-      await Promise.all([
+      if (!this.sessionService.sessionId()) {
+        this.error.set(
+          this.sessionService.error() ?? 'Unable to initialize an anonymous session.'
+        );
+        return;
+      }
+
+      const [, prefs] = await Promise.all([
         this.interactionService.loadInteractions(),
         this.preferencesService.loadPreferences(),
       ]);
+
+      if (!prefs) {
+        this.items.set([]);
+        this.needsQuestionnaire.set(true);
+        return;
+      }
 
       const response = await this.recommendationService.getRecommendations(this.topN());
       this.items.set(response.items);
     } catch (err) {
       if (err instanceof HttpErrorResponse && err.status === 409) {
-        await this.router.navigate(['/questionnaire']);
+        this.items.set([]);
+        this.needsQuestionnaire.set(true);
         return;
       }
       this.error.set(extractApiErrorMessage(err, 'Unable to load recommendations.'));
@@ -81,10 +97,12 @@ export class ForYouComponent implements OnInit {
 
     try {
       const response = await this.recommendationService.getRecommendations(this.topN());
+      this.needsQuestionnaire.set(false);
       this.items.set(response.items);
     } catch (err) {
       if (err instanceof HttpErrorResponse && err.status === 409) {
-        await this.router.navigate(['/questionnaire']);
+        this.items.set([]);
+        this.needsQuestionnaire.set(true);
         return;
       }
       this.error.set(extractApiErrorMessage(err, 'Failed to refresh recommendations.'));
@@ -95,10 +113,16 @@ export class ForYouComponent implements OnInit {
 
   async onTopNChange(value: number): Promise<void> {
     this.topN.set(Number(value));
-    await this.refreshRecommendations();
+    if (!this.needsQuestionnaire()) {
+      await this.refreshRecommendations();
+    }
   }
 
   onCompareLimitReached(): void {
     this.compareNotice.set('You can compare up to 4 computers at a time.');
+  }
+
+  onFeedbackError(err: unknown): void {
+    this.actionError.set(extractApiErrorMessage(err, 'Failed to save feedback. Please try again.'));
   }
 }

@@ -244,6 +244,15 @@
 
     <!-- Results Column -->
     <div #resultsArea class="results-area">
+      @if (actionError()) {
+        <div class="tm-alert tm-alert-error notice-gap" role="alert">
+          <span>{{ actionError() }}</span>
+          <button type="button" class="tm-btn tm-btn-sm tm-btn-secondary" (click)="actionError.set(null)">
+            Dismiss
+          </button>
+        </div>
+      }
+
       @if (compareNotice()) {
         <div class="tm-alert tm-alert-warning notice-gap" role="status">
           <span>{{ compareNotice() }}</span>
@@ -287,6 +296,7 @@
               [product]="product"
               scoreMode="none"
               [showExplanations]="false"
+              (feedbackError)="onFeedbackError($event)"
               (compareLimitReached)="onCompareLimitReached()"
             />
           }

@@ -99,6 +99,10 @@
   border-top: 1px solid var(--tm-border);
 }
 
+.filter-group:last-child {
+  padding-bottom: 0.25rem;
+}
+
 .filter-title {
   font-size: 0.82rem;
   font-weight: 700;

@@ -89,6 +89,7 @@ export class ExploreComponent implements OnInit, OnDestroy {
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
   readonly priceError = signal<string | null>(null);
+  readonly actionError = signal<string | null>(null);
   readonly compareNotice = signal<string | null>(null);
   readonly mobileFiltersOpen = signal(false);
 
@@ -362,6 +363,10 @@ export class ExploreComponent implements OnInit, OnDestroy {
 
   onCompareLimitReached(): void {
     this.compareNotice.set('You can compare up to 4 computers at a time.');
+  }
+
+  onFeedbackError(err: unknown): void {
+    this.actionError.set(extractApiErrorMessage(err, 'Failed to save feedback. Please try again.'));
   }
 
   formatBrand(value: string): string {
