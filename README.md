@@ -1146,7 +1146,7 @@ npm test -- --watch=false
 Rezultat obținut:
 
 ```text
-11 passed (test files), 22 passed (tests)
+12 passed (test files), 24 passed (tests)
 ```
 
 Pentru verificarea build-ului de producție (browser + SSR):

@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, ParamMap, Router, RouterLink } from '@angular/router';
 import {
@@ -79,6 +79,7 @@ export class ExploreComponent implements OnInit, OnDestroy {
   private readonly router = inject(Router);
 
   private searchDebounceTimer: ReturnType<typeof setTimeout> | null = null;
+  @ViewChild('resultsArea') private resultsAreaRef?: ElementRef<HTMLElement>;
 
   readonly filterOptions = signal<ProductFilterOptions | null>(null);
   readonly filters = signal<ExploreFilterState>(createDefaultFilters());
@@ -347,7 +348,10 @@ export class ExploreComponent implements OnInit, OnDestroy {
     }
     this.filters.update((f) => ({ ...f, page }));
     void this.fetchProducts();
-    if (typeof window !== 'undefined') {
+    const resultsEl = this.resultsAreaRef?.nativeElement;
+    if (resultsEl && resultsEl.scrollHeight > resultsEl.clientHeight) {
+      resultsEl.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }

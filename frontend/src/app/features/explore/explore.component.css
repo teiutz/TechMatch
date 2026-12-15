@@ -1,3 +1,28 @@
+@media (min-width: 961px) {
+  :host {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 7.6rem);
+    height: calc(100dvh - 7.6rem);
+    min-height: 360px;
+    overflow: hidden;
+  }
+
+  .explore-page {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding-block: 1.35rem 0.75rem;
+    overflow: hidden;
+  }
+
+  .explore-page .tm-page-header {
+    flex-shrink: 0;
+    margin-bottom: 1.1rem;
+  }
+}
+
 .explore-top-actions {
   display: flex;
   align-items: center;
@@ -24,18 +49,35 @@
 }
 
 .explore-layout {
+  flex: 1;
+  min-height: 0;
   display: grid;
   grid-template-columns: 270px 1fr;
   gap: 1.5rem;
-  align-items: start;
+  align-items: stretch;
+  overflow: hidden;
 }
 
 .filters-sidebar {
   display: flex;
   flex-direction: column;
   gap: 1.15rem;
-  position: sticky;
-  top: 4.75rem;
+  align-self: start;
+  max-height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.results-area {
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding-right: 0.25rem;
+  padding-bottom: 0.5rem;
 }
 
 .sidebar-header {
@@ -163,11 +205,21 @@
 
   .explore-layout {
     grid-template-columns: 1fr;
+    overflow: visible;
   }
 
   .filters-sidebar {
     display: none;
-    position: static;
+    max-height: none;
+    overflow-y: visible;
+    overscroll-behavior: auto;
+  }
+
+  .results-area {
+    height: auto;
+    overflow-y: visible;
+    overscroll-behavior: auto;
+    padding-right: 0;
   }
 
   .filters-sidebar.open {

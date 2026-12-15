@@ -914,6 +914,34 @@
                     }
                   </dd>
                 </div>
+                <div>
+                  <dt>CPU manufacturer</dt>
+                  <dd>
+                    @if ((summary.categorical_requirements?.cpu_brand?.length ?? 0) > 0) {
+                      <span class="tm-badge tm-badge-warning">Required</span>
+                      {{ summary.categorical_requirements!.cpu_brand!.join(', ') }}
+                    } @else if ((summary.categorical_preferences?.cpu_brand?.length ?? 0) > 0) {
+                      <span class="tm-badge tm-badge-primary">Preferred</span>
+                      {{ summary.categorical_preferences!.cpu_brand!.join(', ') }}
+                    } @else {
+                      No preference
+                    }
+                  </dd>
+                </div>
+                <div>
+                  <dt>Graphics manufacturer</dt>
+                  <dd>
+                    @if ((summary.categorical_requirements?.gpu_brand?.length ?? 0) > 0) {
+                      <span class="tm-badge tm-badge-warning">Required</span>
+                      {{ summary.categorical_requirements!.gpu_brand!.join(', ') }}
+                    } @else if ((summary.categorical_preferences?.gpu_brand?.length ?? 0) > 0) {
+                      <span class="tm-badge tm-badge-primary">Preferred</span>
+                      {{ summary.categorical_preferences!.gpu_brand!.join(', ') }}
+                    } @else {
+                      No preference
+                    }
+                  </dd>
+                </div>
               </dl>
             </div>
           </div>

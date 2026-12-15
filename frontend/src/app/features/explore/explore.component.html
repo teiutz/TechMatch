@@ -1,4 +1,4 @@
-<section class="tm-container tm-page">
+<section class="tm-container tm-page explore-page">
   <div class="tm-page-header">
     <div>
       <h1 class="tm-page-title">Explore Catalog</h1>
@@ -243,7 +243,7 @@
     </aside>
 
     <!-- Results Column -->
-    <div class="results-area">
+    <div #resultsArea class="results-area">
       @if (compareNotice()) {
         <div class="tm-alert tm-alert-warning notice-gap" role="status">
           <span>{{ compareNotice() }}</span>
